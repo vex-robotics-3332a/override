@@ -57,8 +57,8 @@ pub async fn run(robot: &mut Robot) {
 	robot.chassis.drive_raw_v(-10.0, -12.0, Duration::from_millis(150)).await;
 	robot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;
 	robot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;
-	robot.chassis.turn_with_conditions(60.0, 60.0, 50.0, false, 1000.0, "none").await;
-	robot.chassis.turn_with_conditions(100.0, 80.0, 35.0, false, 1000.0, "left").await;
+	robot.chassis.turn_with_conditions(100.0, 20.0, 50.0, true, 1000.0, "left").await;
+	robot.chassis.turn_with_conditions(100.0, 80.0, 15.0, true, 1200.0, "none").await;
 
 	// Action 6
 	robot.lift.score_height(1, "alliance");
@@ -106,14 +106,18 @@ pub async fn run(robot: &mut Robot) {
 	}).await;
 
 	// Action 11
+	robot.chassis.drive_raw_v(-10.0, -10.0, Duration::from_millis(200)).await;
 	robot.lift.drop();
-	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(450)).await;
+	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;
 	robot.lift.matchload();
 	robot.chassis.goal_reset((25.1, 48.3));
 
 	// Motion 9
 	let mut motion9 = MotionProfile::new("driver_4/motion9.json");
 	robot.chassis.drive_along(&mut motion9).await;
+
+	// Action 12
+	robot.chassis.turn(100.0, 45.0, f64::INFINITY).await;
 
 	// Motion 10
 	let mut motion10 = MotionProfile::new("driver_4/motion10.json");
@@ -123,7 +127,7 @@ pub async fn run(robot: &mut Robot) {
 		robot.chassis.end_motion();
 	}).await;
 
-	// Action 12
+	// Action 13
 	robot.lift.score_height(3, "alliance");
 
 	// Motion 11
@@ -132,7 +136,7 @@ pub async fn run(robot: &mut Robot) {
 		//robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;
 	}).await;
 
-	// Action 13
+	// Action 14
 	robot.lift.drop();
 	robot.chassis.drive_raw_v(-5.0, -5.0, Duration::from_millis(300)).await;
 	robot.lift.matchload();

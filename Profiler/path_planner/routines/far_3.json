@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "name": "far_3",
+  "path": "autos/far_3.rs",
+  "actions": [
+    {
+      "type": "start",
+      "name": "Start",
+      "x": 68.8987,
+      "y": 8.98857,
+      "heading": 270.0,
+      "time": 0.0
+    },
+    {
+      "type": "action",
+      "name": "Action 1",
+      "code": "robot.lift.score_height(0, \"alliance\");\nrobot.toggle.auto_toggle_loop(Duration::from_millis(700)).await;\nrobot.chassis.distance_reset(&robot.dsrs.front, Wall::Bottom).await;\n",
+      "time": 700.0,
+      "group": {
+        "id": 1,
+        "name": "Scoring first pin",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 1,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              68.8987,
+              8.98857
+            ],
+            [
+              68.8987,
+              13.073580868699096
+            ],
+            [
+              59.93315018860591,
+              17.830126473029534
+            ],
+            [
+              55.6686610259823,
+              20.4216237333931
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "//robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
+      "timeout": null,
+      "group": {
+        "id": 1,
+        "name": "Scoring first pin",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 2",
+      "code": "robot.lift.cascade_to_height(10.0);\nrobot.chassis.drive_raw_v(-10.0, -10.0, Duration::from_millis(200)).await;\nrobot.lift.claw_open();\nrobot.chassis.drive_raw_v(-5.0, -5.0, Duration::from_millis(100)).await;\nrobot.chassis.goal_reset((48.3, 25.1));",
+      "time": 240.0,
+      "group": {
+        "id": 1,
+        "name": "Scoring first pin",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 3",
+      "code": "robot.lift.matchload();",
+      "time": 0.0,
+      "group": {
+        "id": 2,
+        "name": "Getting wall pin",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 2,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 0.0,
+      "end_speed": 0.0,
+      "curves": [
+        {
+          "points": [
+            [
+              55.6686610259823,
+              20.4216237333931
+            ],
+            [
+              62.03180749472796,
+              16.55478857161691
+            ],
+            [
+              64.90578482972684,
+              17.95763899326831
+            ],
+            [
+              68.38159210051714,
+              18.829673215223863
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 2,
+        "name": "Getting wall pin",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 4",
+      "code": "robot.chassis.distance_reset(&robot.dsrs.right, Wall::Bottom).await;",
+      "time": 0.0,
+      "group": {
+        "id": 2,
+        "name": "Getting wall pin",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 3,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              68.38159210051714,
+              18.829673215223863
+            ],
+            [
+              65.31131689815646,
+              18.059381643024217
+            ],
+            [
+              65.02685386604483,
+              15.718517842664046
+            ],
+            [
+              59.88563589645955,
+              13.003492622770704
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        },
+        {
+          "points": [
+            [
+              59.88563589645955,
+              13.003492622770704
+            ],
+            [
+              57.734578494646854,
+              11.867540961139287
+            ],
+            [
+              57.347871546006374,
+              11.480834012498804
+            ],
+            [
+              56.33168972074605,
+              9.865481513654174
+            ]
+          ],
+          "max_speed": 60.0,
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 2,
+        "name": "Getting wall pin",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 5",
+      "code": "//robot.chassis.swing_turn(100.0, 60, 1000.0, \"right\").await;\nrobot.chassis.drive_raw_v(-12.0, -10.0, Duration::from_millis(600)).await;\nrobot.lift.claw_close();\nrobot.chassis.distance_reset(&robot.dsrs.back, Wall::Bottom).await;\nrobot.chassis.drive_raw_v(7.0, 7.0, Duration::from_millis(300)).await;\nrobot.chassis.turn_with_conditions(100.0, 200.0, 35.0, true, 1400.0, \"none\").await;\nrobot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;",
+      "time": 500.0,
+      "group": {
+        "id": 2,
+        "name": "Getting wall pin",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 4,
+      "g1_continuity": false,
+      "snap_to_previous": false,
+      "start_speed": 20.0,
+      "end_speed": 30.0,
+      "curves": [
+        {
+          "points": [
+            [
+              59.403251154806014,
+              13.524354726510097
+            ],
+            [
+              72.08882789306323,
+              18.371692068164407
+            ],
+            [
+              81.08453375026181,
+              20.972656099002364
+            ],
+            [
+              91.65655823215359,
+              23.845991707284938
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.score_height(1, \"neutral\");",
+      "timeout": null,
+      "group": {
+        "id": 3,
+        "name": "Scoring wall pin 1",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 6",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(100)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(150)).await;\nrobot.lift.claw_open();\nrobot.chassis.goal_reset((95.5, 24.9));",
+      "time": 0.0,
+      "group": {
+        "id": 3,
+        "name": "Scoring wall pin 1",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 5,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              91.65655823215359,
+              23.845991707284938
+            ],
+            [
+              85.85262296445154,
+              22.324697715866957
+            ],
+            [
+              84.14558157099698,
+              20.54286253776435
+            ],
+            [
+              73.60026435045317,
+              29.98300604229607
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": 800.0
+    },
+    {
+      "type": "motion",
+      "id": 6,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 0.0,
+      "end_speed": 10.0,
+      "curves": [
+        {
+          "points": [
+            [
+              73.60026435045317,
+              29.98300604229607
+            ],
+            [
+              76.26035457621703,
+              27.601699445156267
+            ],
+            [
+              82.33641986202723,
+              20.57892032056182
+            ],
+            [
+              84.32919012127672,
+              19.187652085638632
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        },
+        {
+          "points": [
+            [
+              84.32919012127672,
+              19.187652085638632
+            ],
+            [
+              87.28631011043058,
+              17.1231154996121
+            ],
+            [
+              89.4926618569949,
+              15.8084341830386
+            ],
+            [
+              91.5203751931822,
+              11.333039867869672
+            ]
+          ],
+          "max_speed": 30.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.matchload();",
+      "timeout": null
+    },
+    {
+      "type": "action",
+      "name": "Action 7",
+      "code": "robot.chassis.drive_raw_v(-10.0, -12.0, Duration::from_millis(300)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(200)).await;\nrobot.chassis.drive_raw_v(7.0, 7.0, Duration::from_millis(400)).await;\nrobot.chassis.turn_with_conditions(100.0, 15.0, 35.0, true, 1400.0, \"none\").await;\nrobot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;\n",
+      "time": 0.0
+    },
+    {
+      "type": "motion",
+      "id": 7,
+      "g1_continuity": false,
+      "snap_to_previous": false,
+      "start_speed": 20.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              89.36015993471649,
+              18.831749912330082
+            ],
+            [
+              76.38601950926636,
+              21.470997900048573
+            ],
+            [
+              72.31750688860177,
+              21.13776270522264
+            ],
+            [
+              54.99658054274597,
+              23.787515071751685
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.score_height(1, \"alliance\");",
+      "timeout": null
+    },
+    {
+      "type": "action",
+      "name": "Action 8",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(100)).await;\nrobot.lift.cascade_to_height(450.0);\nsleep(Duration::from_millis(800)).await;",
+      "time": 0.0
+    }
+  ]
+}

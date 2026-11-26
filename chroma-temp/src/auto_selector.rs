@@ -42,9 +42,34 @@ fn skills(robot: &mut Robot) -> LocalBoxFuture<'_, ()> {
     Box::pin(autos::skills::run(robot))
 }
 
+fn driver_4(robot: &mut Robot) -> LocalBoxFuture<'_, ()> {
+    Box::pin(autos::driver_4::run(robot))
+}
+
+fn driver_2(robot: &mut Robot) -> LocalBoxFuture<'_, ()> {
+    Box::pin(autos::driver_2::run(robot))
+}
+
+fn driver_3(robot: &mut Robot) -> LocalBoxFuture<'_, ()> {
+    Box::pin(autos::driver_3::run(robot))
+}
+
+fn far_4(robot: &mut Robot) -> LocalBoxFuture<'_, ()> {
+    Box::pin(autos::far_4::run(robot))
+}
+
+fn far_3(robot: &mut Robot) -> LocalBoxFuture<'_, ()> {
+    Box::pin(autos::far_3::run(robot))
+}
+
 pub const AUTOS: &[AutoRoutine] = &[
     AutoRoutine { name: "Test", run: test },
     AutoRoutine { name: "Skills", run: skills },
+    AutoRoutine { name: "far_3", run: far_3 },
+    AutoRoutine { name: "driver_2", run: driver_2 },
+    AutoRoutine { name: "driver_4", run: driver_4 },
+    AutoRoutine { name: "far_4", run: far_4 },
+    AutoRoutine { name: "driver_3", run: driver_3 },
 ];
 
 pub struct AutoSelector {
