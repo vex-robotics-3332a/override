@@ -76,6 +76,12 @@ class FieldCanvas:
         self._visualize_path: list[tuple[float, float]] = []
         self._desired_pose: tuple[float, float, float] | None = None
         self._actual_pose: tuple[float, float, float] | None = None
+        # Actions-tab capture compare: path + actual on top of normal simulate.
+        self._capture_overlay_active = False
+        self._capture_overlay_path: list[tuple[float, float]] = []
+        self._capture_overlay_actual: tuple[float, float, float] | None = None
+        self._show_desired = True
+        self._show_actual = True
         self._drag_state: tuple[object, int] | None = None
         # View: zoom ≥ 1 and the zoomed field's offset (px) at the view's top-left.
         self._zoom = 1.0
@@ -268,6 +274,10 @@ class FieldCanvas:
             self._desired_pose = None
             self._actual_pose = None
         else:
+            # Full Visualize tab takes over the field; drop the Actions overlay.
+            self._capture_overlay_active = False
+            self._capture_overlay_path = []
+            self._capture_overlay_actual = None
             self._visualize_path = list(path or [])
             self._desired_pose = desired
             self._actual_pose = actual
@@ -276,6 +286,49 @@ class FieldCanvas:
 
     def clear_visualize(self):
         self.set_visualize(active=False)
+
+    def set_capture_overlay(
+        self,
+        *,
+        path: list[tuple[float, float]] | None = None,
+        actual: tuple[float, float, float] | None = None,
+        active: bool = True,
+    ):
+        """Actions-tab overlay: capture path + actual pose beside the simulated robot."""
+        # Actions overlay and Visualize mode are mutually exclusive; prefer overlay.
+        if active and self._visualize_active:
+            self._visualize_active = False
+            self._visualize_path = []
+            self._desired_pose = None
+            self._actual_pose = None
+        self._capture_overlay_active = bool(active)
+        if not active:
+            self._capture_overlay_path = []
+            self._capture_overlay_actual = None
+        else:
+            self._capture_overlay_path = list(path or [])
+            self._capture_overlay_actual = actual
+        self._render()
+
+    def clear_capture_overlay(self):
+        self._capture_overlay_active = False
+        self._capture_overlay_path = []
+        self._capture_overlay_actual = None
+        # Also drop a stuck Visualize frame if Actions load accidentally activated it.
+        if self._visualize_active:
+            self._visualize_active = False
+            self._visualize_path = []
+            self._desired_pose = None
+            self._actual_pose = None
+        self._render()
+
+    def set_pose_visibility(self, *, desired: bool | None = None, actual: bool | None = None):
+        """Show/hide desired and actual robots (and the capture path with actual)."""
+        if desired is not None:
+            self._show_desired = bool(desired)
+        if actual is not None:
+            self._show_actual = bool(actual)
+        self._render()
 
     def find_curve_at(self, field_x: float, field_y: float):
         best = None
@@ -363,8 +416,9 @@ class FieldCanvas:
                 handles.extend(self._curve_handle_shapes(canvas_curve))
 
         if self._visualize_active:
-            shapes.extend(self._visualize_path_shapes())
-            if self._desired_pose is not None:
+            if self._show_actual:
+                shapes.extend(self._visualize_path_shapes())
+            if self._show_desired and self._desired_pose is not None:
                 robot_poses.append(self._desired_pose)
                 top.extend(
                     self._robot_body_shapes(self._desired_pose, color=DESIRED_ROBOT_COLOR)
@@ -376,7 +430,7 @@ class FieldCanvas:
                         color=DESIRED_ROBOT_COLOR,
                     )
                 )
-            if self._actual_pose is not None:
+            if self._show_actual and self._actual_pose is not None:
                 robot_poses.append(self._actual_pose)
                 top.extend(
                     self._robot_body_shapes(self._actual_pose, color=ACTUAL_ROBOT_COLOR)
@@ -390,7 +444,7 @@ class FieldCanvas:
                 )
         else:
             robot_pose = self._playback_pose if self._playback_pose is not None else self._start_pose
-            if robot_pose is not None:
+            if self._show_desired and robot_pose is not None:
                 robot_poses.append(robot_pose)
                 top.extend(self._robot_body_shapes(robot_pose))
                 top.extend(
@@ -399,6 +453,22 @@ class FieldCanvas:
                         selected=self._playback_pose is not None or self._start_selected,
                     )
                 )
+            if self._capture_overlay_active and self._show_actual:
+                shapes.extend(self._path_shapes(self._capture_overlay_path, ACTUAL_PATH_COLOR))
+                if self._capture_overlay_actual is not None:
+                    robot_poses.append(self._capture_overlay_actual)
+                    top.extend(
+                        self._robot_body_shapes(
+                            self._capture_overlay_actual, color=ACTUAL_ROBOT_COLOR
+                        )
+                    )
+                    top.extend(
+                        self._tracking_point_shapes(
+                            self._capture_overlay_actual,
+                            selected=True,
+                            color=ACTUAL_ROBOT_COLOR,
+                        )
+                    )
 
         # Handles stay above the robot so they can still be seen and grabbed.
         top.extend(handles)
@@ -421,11 +491,14 @@ class FieldCanvas:
                 control.update()
 
     def _visualize_path_shapes(self):
-        if len(self._visualize_path) < 2 or self._size <= 0:
+        return self._path_shapes(self._visualize_path, ACTUAL_PATH_COLOR)
+
+    def _path_shapes(self, points: list[tuple[float, float]], color: str):
+        if len(points) < 2 or self._size <= 0:
             return []
         elements = []
         first = True
-        for x, y in self._visualize_path:
+        for x, y in points:
             sx, sy = self.field_to_screen(x, y)
             if first:
                 elements.append(cv.Path.MoveTo(sx, sy))
@@ -438,7 +511,7 @@ class FieldCanvas:
                 paint=ft.Paint(
                     stroke_width=3,
                     style=ft.PaintingStyle.STROKE,
-                    color=ft.Colors.with_opacity(0.85, ACTUAL_PATH_COLOR),
+                    color=ft.Colors.with_opacity(0.85, color or ACTUAL_PATH_COLOR),
                     stroke_join=ft.StrokeJoin.ROUND,
                     stroke_cap=ft.StrokeCap.ROUND,
                 ),
@@ -631,21 +704,16 @@ class FieldCanvas:
         self._apply_view()
 
     def _handle_scale_start(self, e: ft.ScaleStartEvent):
-        print(f"[trackpad-debug] scale_start pointers={e.pointer_count}", flush=True)  # TEMP
         self._gesture_scale = 1.0
         self._gesture_active = True
 
     def _handle_scale_end(self, e):
-        print("[trackpad-debug] scale_end", flush=True)  # TEMP
         self._gesture_active = False
+        # Pinch/middle-drag often swallows modifier key-ups.
+        keys.clear_modifiers()
 
     def _handle_scale_update(self, e: ft.ScaleUpdateEvent):
         """Middle-button drag pans; a trackpad pinch also zooms at its centre."""
-        print(  # TEMP
-            f"[trackpad-debug] scale_update delta={e.focal_point_delta} scale={e.scale} "
-            f"pointers={e.pointer_count} zoom={self._zoom:.2f} pan={self._pan}",
-            flush=True,
-        )
         if self._size <= 0:
             return
         d = e.focal_point_delta
@@ -663,7 +731,6 @@ class FieldCanvas:
     def _handle_scroll(self, e: ft.ScrollEvent):
         """Scroll zooms at the cursor; shift scrolls sideways, ⌘/⌥ scrolls up/down."""
         d = e.scroll_delta
-        print(f"[trackpad-debug] scroll delta={d} gesture_active={self._gesture_active}", flush=True)  # TEMP
         if d is None or self._size <= 0:
             return
         # A trackpad swipe can also arrive as a scale gesture, which already pans.
@@ -683,6 +750,9 @@ class FieldCanvas:
 
     def _handle_tap(self, e: ft.TapEvent):
         if e.local_position is None or self._drag_state is not None:
+            return
+        # Visualize is playback-only — no path/start selection.
+        if self._visualize_active:
             return
         # Shift keeps the current selection, e.g. while dragging a multi-selection's points.
         if keys.shift_held():
@@ -708,12 +778,14 @@ class FieldCanvas:
             self.on_click(field_x, field_y)
 
     def _handle_pan_start(self, e: ft.DragStartEvent):
-        print(f"[trackpad-debug] pan_start kind={e.kind}", flush=True)  # TEMP
         if e.local_position is None:
             return
         # A two-finger trackpad swipe arrives as a drag; it pans rather than moving points.
         if e.kind == ft.PointerDeviceType.TRACKPAD:
             self._swipe_pos = (e.local_position.x, e.local_position.y)
+            return
+        # Visualize is playback-only — don't drag control points.
+        if self._visualize_active:
             return
         hit = self.find_point_at(e.local_position.x, e.local_position.y)
         if hit is not None:
@@ -744,7 +816,12 @@ class FieldCanvas:
         self._render()
 
     def _handle_pan_end(self, e: ft.DragEndEvent):
+        was_swipe = self._swipe_pos is not None
         self._swipe_pos = None
+        if was_swipe:
+            # Trackpad pans often swallow modifier key-ups.
+            keys.clear_modifiers()
+            return
         if self._drag_state is None:
             return
         target, _ = self._drag_state

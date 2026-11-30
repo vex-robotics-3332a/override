@@ -15,7 +15,7 @@ use vexide::smart::motor::BrakeMode;
 pub async fn run(robot: &mut Robot) {
 	let _log_task = spawn(Chassis::log_pose(Rc::clone(&robot.chassis.pose)));
 	// Start
-	robot.chassis.set_pose(Pose::new(8.988569924066871, 68.89873313110485, Angle::from_degrees(180.0)));
+	robot.chassis.set_pose(Pose::new(8.98857, 68.8987, Angle::from_degrees(180.0)));
 
 	// Action 1
 	robot.lift.score_height(0, "alliance");

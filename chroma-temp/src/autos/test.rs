@@ -10,25 +10,20 @@ use crate::helpers::*;
 use crate::motion_control::ramsete::*;
 use crate::localization::dsr::Wall;
 use futures_util::future::join;
+use vexide::smart::motor::BrakeMode;
 
 pub async fn run(robot: &mut Robot) {
 	let _log_task = spawn(Chassis::log_pose(Rc::clone(&robot.chassis.pose)));
-	robot.chassis.set_pose(Pose::new(118.60139728096678, 72.05721299093655, Angle::from_degrees(180.0)));
+	// Start
+	robot.chassis.set_pose(Pose::new(72.0, 72.0, Angle::from_degrees(0.0)));
 
-	let mut motion1 = MotionProfile::new("test/motion1.json");
-	robot.chassis.drive_along(&mut motion1).await;
-
-robot.chassis.distance_reset(&robot.dsrs.left, Wall::Right).await;
-
-	let mut motion2 = MotionProfile::new("test/motion2.json");
-	robot.chassis.drive_along(&mut motion2).await;
-
-robot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;
-
-	let mut motion3 = MotionProfile::new("test/motion3.json");
-	robot.chassis.drive_along(&mut motion3).await;
-
-	let mut motion4 = MotionProfile::new("test/motion4.json");
-	robot.chassis.drive_along(&mut motion4).await;
+	// Action 1
+	robot.chassis.turn(100.0, 90.0, 1000.0).await;
+	sleep(Duration::from_millis(200)).await;
+	robot.chassis.turn(100.0, 180.0, 1000.0).await;
+	sleep(Duration::from_millis(200)).await;
+	robot.chassis.turn(100.0, 270.0, 1000.0).await;
+	sleep(Duration::from_millis(200)).await;
+	robot.chassis.turn(100.0, 0.0, 1000.0).await;
 
 }

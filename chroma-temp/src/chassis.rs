@@ -43,6 +43,11 @@ impl Chassis {
         }
     }
 
+    pub fn get_heading(&self) -> Angle {
+        let pose = self.pose.try_lock().expect("gimme heading");
+        pose.heading
+    }
+
     /// Ends the running `drive_along` on its next tick.
     pub fn end_motion(&self) {
         self.end_requested.set(true);

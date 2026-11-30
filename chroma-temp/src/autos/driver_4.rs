@@ -15,57 +15,50 @@ use vexide::smart::motor::BrakeMode;
 pub async fn run(robot: &mut Robot) {
 	let _log_task = spawn(Chassis::log_pose(Rc::clone(&robot.chassis.pose)));
 	// Start
-	robot.chassis.set_pose(Pose::new(8.98857, 68.8987, Angle::from_degrees(180.0)));
-
-	// Action 1
-	robot.lift.score_height(0, "alliance");
-	robot.toggle.auto_toggle_loop(Duration::from_millis(700)).await;
-	robot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;
-	robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;
+	robot.chassis.set_pose(Pose::new(13.755098187311178, 48.34157987387043, Angle::from_degrees(0.0)));
 
 	// Motion 1
 	let mut motion1 = MotionProfile::new("driver_4/motion1.json");
 	join(robot.chassis.drive_along(&mut motion1), async {
-		//robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;
+		sleep(Duration::from_millis(150)).await;
+		robot.lift.matchload();
 	}).await;
 
-	// Action 2
-	robot.lift.cascade_to_height(10.0);
-	robot.chassis.drive_raw_v(-10.0, -10.0, Duration::from_millis(200)).await;
-	robot.lift.claw_open();
-	robot.chassis.drive_raw_v(-5.0, -5.0, Duration::from_millis(100)).await;
-	robot.chassis.goal_reset((25.1, 48.3));
-
-	// Action 3
-	robot.lift.matchload();
+	// Action 1
+	robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(500)).await;
 
 	// Motion 2
 	let mut motion2 = MotionProfile::new("driver_4/motion2.json");
 	robot.chassis.drive_along(&mut motion2).await;
 
-	// Action 4
-	robot.chassis.distance_reset(&robot.dsrs.left, Wall::Left).await;
+	// Action 2
+	robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(200)).await;
+	robot.lift.claw_close();
+	robot.chassis.drive_raw_v(12.0, 12.0, Duration::from_millis(300)).await;
+	//robot.chassis.turn_with_conditions(100.0, 270.0, 20.0, false, 1000.0, "left").await;
+	robot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;
+	robot.chassis.distance_reset(&robot.dsrs.right, Wall::Bottom).await;
 
 	// Motion 3
 	let mut motion3 = MotionProfile::new("driver_4/motion3.json");
 	robot.chassis.drive_along(&mut motion3).await;
 
-	// Action 5
-	//robot.chassis.swing_turn(100.0, 30.0, 1000.0, "left").await;
-	robot.chassis.drive_raw_v(-10.0, -12.0, Duration::from_millis(400)).await;
-	robot.lift.claw_close();
-	robot.chassis.drive_raw_v(-10.0, -12.0, Duration::from_millis(150)).await;
+	// Action 3
+	robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;
 	robot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;
-	robot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;
-	robot.chassis.turn_with_conditions(100.0, 20.0, 50.0, true, 1000.0, "left").await;
-	robot.chassis.turn_with_conditions(100.0, 80.0, 15.0, true, 1200.0, "none").await;
-
-	// Action 6
-	robot.lift.score_height(1, "alliance");
 
 	// Motion 4
 	let mut motion4 = MotionProfile::new("driver_4/motion4.json");
-	robot.chassis.drive_along(&mut motion4).await;
+	join(robot.chassis.drive_along(&mut motion4), async {
+		robot.lift.score_height(1, "alliance");
+	}).await;
+
+	// Action 4
+	robot.toggle.auto_toggle_loop(Duration::from_millis(1000)).await;
+	robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;
+	robot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;
+
+	// Breakpoint (off)
 
 	// Motion 5
 	let mut motion5 = MotionProfile::new("driver_4/motion5.json");
@@ -73,73 +66,67 @@ pub async fn run(robot: &mut Robot) {
 		robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;
 	}).await;
 
-	// Action 7
-	robot.lift.drop();
-	robot.chassis.drive_raw_v(-5.0, -5.0, Duration::from_millis(450)).await;
-	robot.chassis.goal_reset((25.1, 48.3));
+	// Action 5
+	robot.lift.claw_open();
+	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;
 	robot.lift.matchload();
+	robot.chassis.goal_reset((23.5, 49.25));
 
 	// Motion 6
 	let mut motion6 = MotionProfile::new("driver_4/motion6.json");
 	robot.chassis.drive_along(&mut motion6).await;
 
-	// Action 8
-	robot.chassis.turn(100.0, 45.0, 1000.0).await;
-	sleep(Duration::from_millis(350)).await;
-
-	// Action 9
-	//robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;
-
 	// Motion 7
 	let mut motion7 = MotionProfile::new("driver_4/motion7.json");
 	join(robot.chassis.drive_along(&mut motion7), async {
-		robot.lift.auto_clamp_task(2500).await;
+		robot.lift.auto_clamp_task(2000).await;
 	}).await;
 
-	// Action 10
-	robot.lift.score_height(2, "alliance");
+	// Action 6
+	robot.chassis.turn_with_conditions(100.0, 50.0, 35.0, false, 1000.0, "none").await;
 
 	// Motion 8
 	let mut motion8 = MotionProfile::new("driver_4/motion8.json");
 	join(robot.chassis.drive_along(&mut motion8), async {
-		//robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;
+		robot.lift.score_height(2, "alliance");
 	}).await;
 
-	// Action 11
-	robot.chassis.drive_raw_v(-10.0, -10.0, Duration::from_millis(200)).await;
-	robot.lift.drop();
+	// Action 7
+	robot.lift.claw_open();
 	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;
 	robot.lift.matchload();
-	robot.chassis.goal_reset((25.1, 48.3));
+	//robot.chassis.goal_reset((25.0, 48.75));
+	//robot.chassis.goal_reset((23.5, 49.25));
+	robot.chassis.distance_reset(&robot.dsrs.right, Wall::Bottom).await;
+	robot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;
+
+	// Breakpoint
+	return;
 
 	// Motion 9
 	let mut motion9 = MotionProfile::new("driver_4/motion9.json");
 	robot.chassis.drive_along(&mut motion9).await;
 
-	// Action 12
-	robot.chassis.turn(100.0, 45.0, f64::INFINITY).await;
+	// Action 8
+	robot.chassis.turn(100.0, 45.0, 1000.0).await;
 
 	// Motion 10
 	let mut motion10 = MotionProfile::new("driver_4/motion10.json");
 	join(robot.chassis.drive_along(&mut motion10), async {
-		robot.lift.auto_clamp_task(3000).await;
-		sleep(Duration::from_millis(200)).await;
-		robot.chassis.end_motion();
+		robot.lift.auto_clamp_task(2000).await;
 	}).await;
-
-	// Action 13
-	robot.lift.score_height(3, "alliance");
 
 	// Motion 11
 	let mut motion11 = MotionProfile::new("driver_4/motion11.json");
 	join(robot.chassis.drive_along(&mut motion11), async {
-		//robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;
+		robot.lift.score_height(3, "alliance");
+		robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;
 	}).await;
 
-	// Action 14
-	robot.lift.drop();
-	robot.chassis.drive_raw_v(-5.0, -5.0, Duration::from_millis(300)).await;
+	// Action 9
+	robot.lift.claw_open();
+	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;
 	robot.lift.matchload();
-	robot.chassis.goal_reset((25.1, 48.3));
+	robot.chassis.goal_reset((25.0, 48.75));
 
 }

@@ -92,7 +92,7 @@ async fn main(peripherals: Peripherals) {
     let vertical_encoder = TrackingPod::new(
         RotationSensor::new(peripherals.port_20, Direction::Forward),
         2.0,
-        -0.5,
+        0.5,
         false,
         1.0
     );
@@ -140,7 +140,7 @@ async fn main(peripherals: Peripherals) {
         PIDController::new(
             2.0,
             0.0,
-            0.16,
+            0.19,
             0.0,
             f64::INFINITY,
             12.0,
@@ -211,13 +211,18 @@ async fn main(peripherals: Peripherals) {
     //         sleep(Duration::from_millis(300)).await;
     //     }
     // }).detach();
-    // robot.chassis.turn(100.0, 270.0, 1000.0).await;
+    // robot.chassis.turn(100.0, 45.0, 1000.0).await;
+    // robot.chassis.turn_with_conditions(100.0, 90.0, 20.0, true, 1000.0, "none").await;
+    // println!("Right after turn: {:.2}", robot.chassis.get_heading().as_degrees());
     
 
     // let start = Instant::now();
-    // autos::driver_2::run(&mut robot).await;
+    // autos::test::run(&mut robot).await;
     // println!("Total time: {:.2}", start.elapsed().as_secs_f64());
-    // sleep(Duration::from_millis(1000)).await;
+    // sleep(Duration::from_millis(2000)).await;
+    // println!("2s after turn: {:.2}", robot.chassis.get_heading().as_degrees());
+
+    
 
     robot.compete().await;
 }

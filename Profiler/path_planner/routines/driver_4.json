@@ -6,86 +6,14 @@
     {
       "type": "start",
       "name": "Start",
-      "x": 8.98857,
-      "y": 68.8987,
-      "heading": 180.0,
+      "x": 13.755098187311178,
+      "y": 48.34157987387043,
+      "heading": 0.0,
       "time": 0.0
-    },
-    {
-      "type": "action",
-      "name": "Action 1",
-      "code": "robot.lift.score_height(0, \"alliance\");\nrobot.toggle.auto_toggle_loop(Duration::from_millis(700)).await;\nrobot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;\nrobot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;\n",
-      "time": 700.0,
-      "group": {
-        "id": 1,
-        "name": "Scoring first pin",
-        "collapsed": true
-      }
     },
     {
       "type": "motion",
       "id": 1,
-      "g1_continuity": true,
-      "snap_to_previous": true,
-      "start_speed": 20.0,
-      "end_speed": 20.0,
-      "curves": [
-        {
-          "points": [
-            [
-              8.98857,
-              68.8987
-            ],
-            [
-              13.073580868699105,
-              68.8987
-            ],
-            [
-              17.830126473029534,
-              59.93315018860591
-            ],
-            [
-              20.4216237333931,
-              55.6686610259823
-            ]
-          ],
-          "max_speed": 100.0,
-          "reversed": true
-        }
-      ],
-      "code": "//robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
-      "timeout": null,
-      "group": {
-        "id": 1,
-        "name": "Scoring first pin",
-        "collapsed": true
-      }
-    },
-    {
-      "type": "action",
-      "name": "Action 2",
-      "code": "robot.lift.cascade_to_height(10.0);\nrobot.chassis.drive_raw_v(-10.0, -10.0, Duration::from_millis(200)).await;\nrobot.lift.claw_open();\nrobot.chassis.drive_raw_v(-5.0, -5.0, Duration::from_millis(100)).await;\nrobot.chassis.goal_reset((25.1, 48.3));",
-      "time": 240.0,
-      "group": {
-        "id": 1,
-        "name": "Scoring first pin",
-        "collapsed": true
-      }
-    },
-    {
-      "type": "action",
-      "name": "Action 3",
-      "code": "robot.lift.matchload();",
-      "time": 0.0,
-      "group": {
-        "id": 2,
-        "name": "Getting wall pin",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "motion",
-      "id": 2,
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 0.0,
@@ -94,48 +22,148 @@
         {
           "points": [
             [
-              20.4216237333931,
-              55.6686610259823
+              13.755098187311178,
+              48.34157987387043
             ],
             [
-              16.55478857161691,
-              62.03180749472796
+              15.695213654545453,
+              48.34157987387043
             ],
             [
-              17.95763899326831,
-              64.90578482972684
+              16.87193513931746,
+              48.335888207098506
             ],
             [
-              18.829673215223863,
-              68.38159210051714
+              19.792119354140098,
+              48.38867309065189
+            ]
+          ],
+          "max_speed": 50.0,
+          "reversed": false
+        }
+      ],
+      "code": "sleep(Duration::from_millis(150)).await;\nrobot.lift.matchload();",
+      "timeout": null,
+      "group": {
+        "id": 1,
+        "name": "Grabbing wall pin",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 1",
+      "code": "robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(500)).await;",
+      "time": 0.0,
+      "group": {
+        "id": 1,
+        "name": "Grabbing wall pin",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 2,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 0.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              19.792119354140098,
+              48.38867309065189
+            ],
+            [
+              15.259102842297873,
+              48.306734852814486
+            ],
+            [
+              13.993531239941479,
+              48.3452267613698
+            ],
+            [
+              12.331805409125769,
+              48.33899564354503
             ]
           ],
           "max_speed": 100.0,
-          "reversed": false
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 1,
+        "name": "Grabbing wall pin",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 2",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(200)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(12.0, 12.0, Duration::from_millis(300)).await;\n//robot.chassis.turn_with_conditions(100.0, 270.0, 20.0, false, 1000.0, \"left\").await;\nrobot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;\nrobot.chassis.distance_reset(&robot.dsrs.right, Wall::Bottom).await;",
+      "time": 700.0,
+      "group": {
+        "id": 1,
+        "name": "Grabbing wall pin",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 3,
+      "g1_continuity": false,
+      "snap_to_previous": false,
+      "start_speed": 20.0,
+      "end_speed": 5.0,
+      "curves": [
+        {
+          "points": [
+            [
+              18.6145833281017,
+              48.32477401120285
+            ],
+            [
+              12.775287409743905,
+              48.3966924161476
+            ],
+            [
+              11.428468044574132,
+              71.92674028687394
+            ],
+            [
+              18.084599377081805,
+              71.7384463352529
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
         }
       ],
       "code": "",
       "timeout": null,
       "group": {
         "id": 2,
-        "name": "Getting wall pin",
+        "name": "Toggle",
         "collapsed": false
       }
     },
     {
       "type": "action",
-      "name": "Action 4",
-      "code": "robot.chassis.distance_reset(&robot.dsrs.left, Wall::Left).await;",
+      "name": "Action 3",
+      "code": "robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;\nrobot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;",
       "time": 0.0,
       "group": {
         "id": 2,
-        "name": "Getting wall pin",
+        "name": "Toggle",
         "collapsed": false
       }
     },
     {
       "type": "motion",
-      "id": 3,
+      "id": 4,
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 20.0,
@@ -144,115 +172,53 @@
         {
           "points": [
             [
-              18.829673215223863,
-              68.38159210051714
+              18.084599377081805,
+              71.7384463352529
             ],
             [
-              18.059381643024217,
-              65.31131689815646
+              15.302992987509938,
+              71.81713463522512
             ],
             [
-              15.718517842664046,
-              65.02685386604483
+              13.868567005444591,
+              71.90834538106014
             ],
             [
-              13.003492622770704,
-              59.88563589645955
-            ]
-          ],
-          "max_speed": 100.0,
-          "reversed": true
-        },
-        {
-          "points": [
-            [
-              13.003492622770704,
-              59.88563589645955
-            ],
-            [
-              11.867540961139287,
-              57.734578494646854
-            ],
-            [
-              11.480834012498804,
-              57.347871546006374
-            ],
-            [
-              10.01160033051513,
-              56.55229978227568
-            ]
-          ],
-          "max_speed": 60.0,
-          "reversed": true
-        }
-      ],
-      "code": "",
-      "timeout": null,
-      "group": {
-        "id": 2,
-        "name": "Getting wall pin",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "action",
-      "name": "Action 5",
-      "code": "//robot.chassis.swing_turn(100.0, 30.0, 1000.0, \"left\").await;\nrobot.chassis.drive_raw_v(-10.0, -12.0, Duration::from_millis(400)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-10.0, -12.0, Duration::from_millis(150)).await;\nrobot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;\nrobot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;\nrobot.chassis.turn_with_conditions(100.0, 20.0, 50.0, true, 1000.0, \"left\").await;\nrobot.chassis.turn_with_conditions(100.0, 80.0, 15.0, true, 1200.0, \"none\").await;\n\n",
-      "time": 500.0,
-      "group": {
-        "id": 2,
-        "name": "Getting wall pin",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "action",
-      "name": "Action 6",
-      "code": "robot.lift.score_height(1, \"alliance\");",
-      "time": 0.0,
-      "group": {
-        "id": 3,
-        "name": "Scoring wall pin",
-        "collapsed": true
-      }
-    },
-    {
-      "type": "motion",
-      "id": 4,
-      "g1_continuity": true,
-      "snap_to_previous": false,
-      "start_speed": 20.0,
-      "end_speed": 20.0,
-      "curves": [
-        {
-          "points": [
-            [
-              11.704762141428365,
-              52.57562254352965
-            ],
-            [
-              12.455400966641434,
-              54.34528266442537
-            ],
-            [
-              22.254265794257332,
-              66.04871776578405
-            ],
-            [
-              21.861197270714616,
-              75.63958974022631
+              9.170601121186301,
+              71.93332666307788
             ]
           ],
           "max_speed": 100.0,
           "reversed": false
         }
       ],
-      "code": "",
+      "code": "robot.lift.score_height(1, \"alliance\");",
       "timeout": null,
       "group": {
-        "id": 3,
-        "name": "Scoring wall pin",
-        "collapsed": true
+        "id": 2,
+        "name": "Toggle",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 4",
+      "code": "robot.toggle.auto_toggle_loop(Duration::from_millis(1000)).await;\nrobot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;\nrobot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;",
+      "time": 0.0,
+      "group": {
+        "id": 2,
+        "name": "Toggle",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "breakpoint",
+      "name": "Breakpoint",
+      "enabled": false,
+      "group": {
+        "id": 2,
+        "name": "Toggle",
+        "collapsed": false
       }
     },
     {
@@ -260,26 +226,26 @@
       "id": 5,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 20.0,
-      "end_speed": 30.0,
+      "start_speed": 10.0,
+      "end_speed": 10.0,
       "curves": [
         {
           "points": [
             [
-              21.861197270714616,
-              75.63958974022631
+              9.170601121186301,
+              71.93332666307788
             ],
             [
-              22.2447913514346,
-              66.27989417065876
+              18.667935603358757,
+              71.88282489338413
             ],
             [
-              25.320200277890518,
-              62.74694216802523
+              20.178616934680832,
+              65.94513178226406
             ],
             [
-              25.005745459056342,
-              57.2439828384272
+              23.06406455666415,
+              56.21311305210105
             ]
           ],
           "max_speed": 100.0,
@@ -296,9 +262,9 @@
     },
     {
       "type": "action",
-      "name": "Action 7",
-      "code": "robot.lift.drop();\nrobot.chassis.drive_raw_v(-5.0, -5.0, Duration::from_millis(450)).await;\nrobot.chassis.goal_reset((25.1, 48.3));\nrobot.lift.matchload();",
-      "time": 70.0,
+      "name": "Action 5",
+      "code": "robot.lift.claw_open();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.matchload();\nrobot.chassis.goal_reset((23.5, 49.25));",
+      "time": 50.0,
       "group": {
         "id": 3,
         "name": "Scoring wall pin",
@@ -308,28 +274,28 @@
     {
       "type": "motion",
       "id": 6,
-      "g1_continuity": true,
-      "snap_to_previous": true,
-      "start_speed": 20.0,
-      "end_speed": 20.0,
+      "g1_continuity": false,
+      "snap_to_previous": false,
+      "start_speed": 0.0,
+      "end_speed": 10.0,
       "curves": [
         {
           "points": [
             [
-              25.005745459056342,
-              57.2439828384272
+              23.44146525679758,
+              57.11876888217526
             ],
             [
-              25.27440091859734,
-              61.945453380394596
+              20.353519709713343,
+              69.2904390536543
             ],
             [
-              29.287269436037842,
-              63.591337941663085
+              30.431930249337395,
+              69.39173516484894
             ],
             [
-              31.315993848795284,
-              65.37470627117196
+              32.51384159650874,
+              75.86179404897219
             ]
           ],
           "max_speed": 100.0,
@@ -337,182 +303,170 @@
         }
       ],
       "code": "",
-      "timeout": null,
+      "timeout": 1400.0,
       "group": {
         "id": 4,
-        "name": "Grabbing second pin",
-        "collapsed": true
-      }
-    },
-    {
-      "type": "action",
-      "name": "Action 8",
-      "code": "robot.chassis.turn(100.0, 45.0, 1000.0).await;\nsleep(Duration::from_millis(350)).await;",
-      "time": 0.0,
-      "group": {
-        "id": 4,
-        "name": "Grabbing second pin",
-        "collapsed": true
-      }
-    },
-    {
-      "type": "action",
-      "name": "Action 9",
-      "code": "//robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;",
-      "time": 0.0,
-      "group": {
-        "id": 4,
-        "name": "Grabbing second pin",
-        "collapsed": true
+        "name": "grabbing/scoring 1st ground pin",
+        "collapsed": false
       }
     },
     {
       "type": "motion",
       "id": 7,
-      "g1_continuity": false,
+      "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 15.0,
+      "start_speed": 0.0,
       "end_speed": 0.0,
       "curves": [
         {
           "points": [
             [
-              31.315993848795284,
-              65.37470627117196
+              32.51384159650874,
+              75.86179404897219
             ],
             [
-              33.43279364109059,
-              63.15170907567827
+              29.813266253990204,
+              67.46908246168663
             ],
             [
-              34.004906704069924,
-              62.486234088346535
+              33.52871657513766,
+              64.4424700795329
             ],
             [
-              37.08547395490658,
-              59.18140438674784
+              37.85942175032859,
+              59.720331142453844
             ]
           ],
-          "max_speed": 70.0,
+          "max_speed": 100.0,
           "reversed": true
         },
         {
           "points": [
             [
-              37.08547395490658,
-              59.18140438674784
+              37.85942175032859,
+              59.720331142453844
             ],
             [
-              41.691027394065884,
-              54.73466313514575
+              40.11575808462112,
+              57.2600542987781
             ],
             [
-              44.904990966266475,
-              51.80495521719433
+              41.336467750032035,
+              55.918237495260854
             ],
             [
-              48.645796704928756,
-              47.92791120543937
+              45.23815700214984,
+              51.921282881910614
             ]
           ],
-          "max_speed": 30.0,
+          "max_speed": 40.0,
           "reversed": true
         }
       ],
-      "code": "robot.lift.auto_clamp_task(2500).await;",
+      "code": "robot.lift.auto_clamp_task(2000).await;",
       "timeout": null,
       "group": {
         "id": 4,
-        "name": "Grabbing second pin",
-        "collapsed": true
+        "name": "grabbing/scoring 1st ground pin",
+        "collapsed": false
       }
     },
     {
       "type": "action",
-      "name": "Action 10",
-      "code": "robot.lift.score_height(2, \"alliance\");",
+      "name": "Action 6",
+      "code": "robot.chassis.turn_with_conditions(100.0, 50.0, 35.0, false, 1000.0, \"none\").await;",
       "time": 0.0,
       "group": {
-        "id": 5,
-        "name": "Scoring second pin",
+        "id": 4,
+        "name": "grabbing/scoring 1st ground pin",
         "collapsed": false
       }
     },
     {
       "type": "motion",
       "id": 8,
-      "g1_continuity": true,
+      "g1_continuity": false,
       "snap_to_previous": true,
       "start_speed": 10.0,
-      "end_speed": 20.0,
+      "end_speed": 5.0,
       "curves": [
         {
           "points": [
             [
-              48.645796704928756,
-              47.92791120543937
+              45.46707610884378,
+              51.928143726625024
             ],
             [
-              55.674123677413945,
-              40.643616081610276
+              42.17854766422652,
+              48.46795294888675
             ],
             [
-              45.85770993930382,
-              36.76580885256931
+              40.70664903776566,
+              48.38261809475995
             ],
             [
-              29.484750619957527,
-              45.62166745099276
+              30.080770549374634,
+              48.35744591098455
             ]
           ],
-          "max_speed": 80.0,
+          "max_speed": 100.0,
           "reversed": true
         }
       ],
-      "code": "//robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
+      "code": "robot.lift.score_height(2, \"alliance\");",
       "timeout": null,
       "group": {
-        "id": 5,
-        "name": "Scoring second pin",
+        "id": 4,
+        "name": "grabbing/scoring 1st ground pin",
         "collapsed": false
       }
     },
     {
       "type": "action",
-      "name": "Action 11",
-      "code": "robot.chassis.drive_raw_v(-10.0, -10.0, Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.matchload();\nrobot.chassis.goal_reset((25.1, 48.3));",
-      "time": 70.0,
+      "name": "Action 7",
+      "code": "robot.lift.claw_open();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.matchload();\n//robot.chassis.goal_reset((25.0, 48.75));\n//robot.chassis.goal_reset((23.5, 49.25));\nrobot.chassis.distance_reset(&robot.dsrs.right, Wall::Bottom).await;\nrobot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;",
+      "time": 50.0,
       "group": {
         "id": 5,
-        "name": "Scoring second pin",
+        "name": "grab/score 2nd ground pin",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "breakpoint",
+      "name": "Breakpoint",
+      "enabled": true,
+      "group": {
+        "id": 5,
+        "name": "grab/score 2nd ground pin",
         "collapsed": false
       }
     },
     {
       "type": "motion",
       "id": 9,
-      "g1_continuity": false,
+      "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 20.0,
+      "start_speed": 0.0,
       "end_speed": 0.0,
       "curves": [
         {
           "points": [
             [
-              29.484750619957527,
-              45.62166745099276
+              30.080770549374634,
+              48.35744591098455
             ],
             [
-              35.53718902646126,
-              40.65555359124092
+              33.019250157584324,
+              48.36440702472201
             ],
             [
-              36.439683750987314,
-              39.81923967659223
+              38.506141495959334,
+              48.334257527335595
             ],
             [
-              42.13077261491661,
-              34.83419918327753
+              43.52751657345288,
+              43.308536709562176
             ]
           ],
           "max_speed": 100.0,
@@ -522,19 +476,19 @@
       "code": "",
       "timeout": null,
       "group": {
-        "id": 6,
-        "name": "Grabbing third pin",
+        "id": 5,
+        "name": "grab/score 2nd ground pin",
         "collapsed": false
       }
     },
     {
       "type": "action",
-      "name": "Action 12",
-      "code": "robot.chassis.turn(100.0, 45.0, f64::INFINITY).await;",
-      "time": 0.0,
+      "name": "Action 8",
+      "code": "robot.chassis.turn(100.0, 45.0, 1000.0).await;",
+      "time": 800.0,
       "group": {
-        "id": 6,
-        "name": "Grabbing third pin",
+        "id": 5,
+        "name": "grab/score 2nd ground pin",
         "collapsed": false
       }
     },
@@ -549,42 +503,31 @@
         {
           "points": [
             [
-              42.13077261491661,
-              34.83419918327753
+              43.52751657345288,
+              43.308536709562176
             ],
             [
-              38.021211508269175,
-              38.47870779143864
+              35.537169243544895,
+              35.24581162036375
             ],
             [
-              31.965400249876858,
-              31.815496583618156
+              31.661225134783567,
+              31.320679445137174
             ],
             [
-              27.591728532262366,
-              27.38344825261055
+              26.873273564947638,
+              26.60079968298541
             ]
           ],
-          "max_speed": 35.0,
+          "max_speed": 100.0,
           "reversed": true
         }
       ],
-      "code": "robot.lift.auto_clamp_task(3000).await;\nsleep(Duration::from_millis(200)).await;\nrobot.chassis.end_motion();",
+      "code": "robot.lift.auto_clamp_task(2000).await;",
       "timeout": null,
       "group": {
-        "id": 6,
-        "name": "Grabbing third pin",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "action",
-      "name": "Action 13",
-      "code": "robot.lift.score_height(3, \"alliance\");",
-      "time": 0.0,
-      "group": {
-        "id": 7,
-        "name": "Scoring third pin",
+        "id": 5,
+        "name": "grab/score 2nd ground pin",
         "collapsed": false
       }
     },
@@ -593,48 +536,48 @@
       "id": 11,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 10.0,
-      "end_speed": 20.0,
+      "start_speed": 0.0,
+      "end_speed": 0.0,
       "curves": [
         {
           "points": [
             [
-              27.591728532262366,
-              27.38344825261055
+              26.873273564947638,
+              26.60079968298541
             ],
             [
-              25.2719134616649,
-              25.032669964775174
+              18.562471187376495,
+              18.408154586851957
             ],
             [
-              20.513666973043552,
-              27.22088344136914
+              17.512797449939402,
+              33.38739565468805
             ],
             [
-              23.209650229401873,
-              39.6356165548753
+              21.638221343219865,
+              41.28027611054924
             ]
           ],
           "max_speed": 100.0,
           "reversed": true
         }
       ],
-      "code": "//robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
+      "code": "robot.lift.score_height(3, \"alliance\");\nrobot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
       "timeout": null,
       "group": {
-        "id": 7,
-        "name": "Scoring third pin",
+        "id": 5,
+        "name": "grab/score 2nd ground pin",
         "collapsed": false
       }
     },
     {
       "type": "action",
-      "name": "Action 14",
-      "code": "robot.lift.drop();\nrobot.chassis.drive_raw_v(-5.0, -5.0, Duration::from_millis(300)).await;\nrobot.lift.matchload();\nrobot.chassis.goal_reset((25.1, 48.3));",
-      "time": 300.0,
+      "name": "Action 9",
+      "code": "robot.lift.claw_open();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.matchload();\nrobot.chassis.goal_reset((25.0, 48.75));",
+      "time": 0.0,
       "group": {
-        "id": 7,
-        "name": "Scoring third pin",
+        "id": 5,
+        "name": "grab/score 2nd ground pin",
         "collapsed": false
       }
     }

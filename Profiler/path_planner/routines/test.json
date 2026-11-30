@@ -6,158 +6,16 @@
     {
       "type": "start",
       "name": "Start",
-      "x": 118.60139728096678,
-      "y": 72.05721299093655,
-      "heading": 180.0,
+      "x": 72.0,
+      "y": 72.0,
+      "heading": 0.0,
       "time": 0.0
-    },
-    {
-      "type": "motion",
-      "id": 1,
-      "g1_continuity": true,
-      "snap_to_previous": true,
-      "start_speed": 20.0,
-      "end_speed": 20.0,
-      "curves": [
-        {
-          "points": [
-            [
-              118.60139728096678,
-              72.05721299093655
-            ],
-            [
-              101.50490936555892,
-              72.05721299093655
-            ],
-            [
-              95.110083081571,
-              66.29172960725074
-            ],
-            [
-              95.32703927492447,
-              42.85253021148036
-            ]
-          ],
-          "max_speed": 100.0,
-          "reversed": false
-        }
-      ],
-      "code": "",
-      "timeout": null
     },
     {
       "type": "action",
       "name": "Action 1",
-      "code": "robot.chassis.distance_reset(&robot.dsrs.left, Wall::Right).await;",
+      "code": "robot.chassis.turn(100.0, 90.0, 1000.0).await;\nsleep(Duration::from_millis(200)).await;\nrobot.chassis.turn(100.0, 180.0, 1000.0).await;\nsleep(Duration::from_millis(200)).await;\nrobot.chassis.turn(100.0, 270.0, 1000.0).await;\nsleep(Duration::from_millis(200)).await;\nrobot.chassis.turn(100.0, 0.0, 1000.0).await;",
       "time": 0.0
-    },
-    {
-      "type": "motion",
-      "id": 2,
-      "g1_continuity": true,
-      "snap_to_previous": true,
-      "start_speed": 10.0,
-      "end_speed": 20.0,
-      "curves": [
-        {
-          "points": [
-            [
-              95.32703927492447,
-              42.85253021148036
-            ],
-            [
-              95.3212201229723,
-              49.37997740254661
-            ],
-            [
-              100.58440332326285,
-              48.878587613293035
-            ],
-            [
-              112.31023413897282,
-              48.41125377643503
-            ]
-          ],
-          "max_speed": 100.0,
-          "reversed": true
-        }
-      ],
-      "code": "",
-      "timeout": null
-    },
-    {
-      "type": "action",
-      "name": "Action 2",
-      "code": "robot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;",
-      "time": 0.0
-    },
-    {
-      "type": "motion",
-      "id": 3,
-      "g1_continuity": true,
-      "snap_to_previous": true,
-      "start_speed": 30.0,
-      "end_speed": 40.0,
-      "curves": [
-        {
-          "points": [
-            [
-              112.31023413897282,
-              48.41125377643503
-            ],
-            [
-              103.78888281066276,
-              48.75087285111405
-            ],
-            [
-              99.61914652567977,
-              43.658610271903314
-            ],
-            [
-              103.12103474320243,
-              39.83440332326283
-            ]
-          ],
-          "max_speed": 100.0,
-          "reversed": false
-        }
-      ],
-      "code": "",
-      "timeout": null
-    },
-    {
-      "type": "motion",
-      "id": 4,
-      "g1_continuity": true,
-      "snap_to_previous": true,
-      "start_speed": 30.0,
-      "end_speed": 30.0,
-      "curves": [
-        {
-          "points": [
-            [
-              103.12103474320243,
-              39.83440332326283
-            ],
-            [
-              98.79154784221338,
-              44.56238230556258
-            ],
-            [
-              94.71412386706949,
-              39.57099697885195
-            ],
-            [
-              95.57515105740183,
-              31.72601963746223
-            ]
-          ],
-          "max_speed": 100.0,
-          "reversed": true
-        }
-      ],
-      "code": "",
-      "timeout": 1000.0
     }
   ]
 }

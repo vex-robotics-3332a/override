@@ -80,7 +80,7 @@ impl Dsr {
             Wall::Right | Wall::Left => (reset.x - pose.x).abs(),
             Wall::Top | Wall::Bottom => (reset.y - pose.y).abs(),
         };
-        (axis_error <= 10.0).then_some(reset)
+        (axis_error <= 1000.0).then_some(reset)
     }
 }
 

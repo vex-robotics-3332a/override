@@ -118,6 +118,10 @@ impl Robot {
         if controller_state.button_a.is_now_pressed() {
             self.lift.matchload();
         }
+
+        if controller_state.button_x.is_now_pressed() {
+            self.lift.starting_pos();
+        }
     }
 }
 

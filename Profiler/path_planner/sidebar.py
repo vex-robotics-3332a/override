@@ -121,7 +121,12 @@ class Sidebar:
         self.body_opacity = get_robot_body_opacity()
         self.on_playback_pose = None
         self.on_visualize_frame = None
+        self.on_capture_overlay = None
+        self.on_pose_visibility = None
         self.on_field_background_change = None
+        # Shared Desired / Actual layer toggles (Visualize + Actions Simulate).
+        self.show_desired = True
+        self.show_actual = True
         self.code_root = get_code_root()
         self.sd_card_path = get_sd_card_path()
         self.field_background = get_field_background()
@@ -192,6 +197,20 @@ class Sidebar:
             on_change_end=self._viz_on_slider_drag_end,
         )
         self._viz_load_button = green_button("Load", on_click=self._viz_load_capture)
+        self._viz_desired_switch = ft.Switch(
+            label="Desired",
+            value=True,
+            active_color=ft.Colors.BLUE_400,
+            tooltip="Show the planned / simulated robot pose",
+            on_change=self._on_viz_desired_toggle,
+        )
+        self._viz_actual_switch = ft.Switch(
+            label="Actual",
+            value=True,
+            active_color=ft.Colors.ORANGE_400,
+            tooltip="Show the captured robot pose and path",
+            on_change=self._on_viz_actual_toggle,
+        )
 
         self.control = ft.Container(
             expand=True,
@@ -285,11 +304,15 @@ class Sidebar:
     def _wire_action_list(self, routine: Routine, action_list: ActionList):
         action_list.on_scene_change = self.on_scene_change
         action_list.on_playback_pose = self._forward_playback_pose
+        action_list.on_simulate_capture = self._forward_simulate_capture
+        action_list.on_ensure_capture = self.ensure_capture_loaded
+        action_list.on_pose_visibility = self._on_action_pose_visibility
         action_list.on_dirty = lambda r=routine: self._on_routine_dirty(r)
         action_list.on_save = lambda r=routine: self.save_routine(r, manual=True)
         action_list.on_export = lambda r=routine: self.export_routine(r)
         action_list.set_routine_name(routine.name)
         action_list.set_dirty(routine.dirty)
+        action_list.sync_pose_visibility(self.show_desired, self.show_actual)
 
     def _ensure_action_list(self, routine: Routine) -> ActionList:
         if routine.action_list is None:
@@ -302,9 +325,7 @@ class Sidebar:
                 on_save=lambda r=routine: self.save_routine(r, manual=True),
                 on_export=lambda r=routine: self.export_routine(r),
             )
-        else:
-            self._wire_action_list(routine, routine.action_list)
-        routine.action_list.set_routine_name(routine.name)
+        self._wire_action_list(routine, routine.action_list)
         return routine.action_list
 
     def _on_routine_dirty(self, routine: Routine):
@@ -451,6 +472,14 @@ class Sidebar:
             self.action_list.stop_playback()
             if self.on_playback_pose is not None:
                 self.on_playback_pose(None)
+            if self.on_capture_overlay is not None:
+                self.on_capture_overlay(None)
+            # Put the field in visualize mode immediately so clicks can't select paths
+            # even before a capture CSV is loaded.
+            if self.on_visualize_frame is not None:
+                self.on_visualize_frame(
+                    {"path": [], "desired": None, "actual": None}
+                )
         self._refresh_selector()
         self._show_mode(mode)
 
@@ -459,6 +488,7 @@ class Sidebar:
             self.action_list.set_routine_name(self.selected_routine.name)
             self.action_list.set_dirty(self.selected_routine.dirty)
             self._content_host.content = self.action_list.control
+            self.action_list.refresh_capture_overlay()
         elif mode == MODE_ROUTINES:
             self._rebuild_routines_panel()
             self._content_host.content = self._routines_panel()
@@ -480,6 +510,81 @@ class Sidebar:
             return
         if self.on_playback_pose is not None:
             self.on_playback_pose(pose)
+
+    def ensure_capture_loaded(self) -> str | None:
+        """Load the Visualize CSV if needed. Returns an error string, or None."""
+        if self._viz_loaded and self._capture_timeline is not None:
+            return None
+        self._viz_load_capture()
+        if self._viz_loaded and self._capture_timeline is not None:
+            return None
+        return self._viz_status.value or "Failed to load pose capture."
+
+    def _forward_simulate_capture(self, t_ms: float | None):
+        if self.mode == MODE_VISUALIZE:
+            return
+        if self.on_capture_overlay is None:
+            return
+        if (
+            t_ms is None
+            or not self.show_actual
+            or not self._viz_loaded
+            or self._capture_timeline is None
+        ):
+            self.on_capture_overlay(None)
+            return
+        self.on_capture_overlay(
+            {
+                "path": self._capture_path,
+                "actual": self._capture_timeline.pose_at(float(t_ms)),
+            }
+        )
+
+    def _push_pose_visibility(self):
+        if self.on_pose_visibility is not None:
+            self.on_pose_visibility(self.show_desired, self.show_actual)
+
+    def _sync_viz_visibility_switches(self):
+        self._viz_desired_switch.value = self.show_desired
+        self._viz_actual_switch.value = self.show_actual
+        if _is_mounted(self._viz_desired_switch):
+            self._viz_desired_switch.update()
+        if _is_mounted(self._viz_actual_switch):
+            self._viz_actual_switch.update()
+
+    def _sync_action_visibility_switches(self):
+        for routine in self.routines:
+            if routine.action_list is not None:
+                routine.action_list.sync_pose_visibility(
+                    self.show_desired, self.show_actual
+                )
+
+    def _on_viz_desired_toggle(self, e):
+        self.show_desired = bool(e.control.value)
+        self._push_pose_visibility()
+        self._sync_action_visibility_switches()
+
+    def _on_viz_actual_toggle(self, e):
+        self.show_actual = bool(e.control.value)
+        self._push_pose_visibility()
+        self._sync_action_visibility_switches()
+        if self.mode == MODE_ACTIONS:
+            self.action_list.refresh_capture_overlay()
+
+    def _on_action_pose_visibility(self, *, desired: bool | None = None, actual: bool | None = None):
+        if desired is not None:
+            self.show_desired = bool(desired)
+        if actual is not None:
+            self.show_actual = bool(actual)
+        self._sync_viz_visibility_switches()
+        self._push_pose_visibility()
+        # Keep other routines' switches in sync without re-emitting overlay here —
+        # the ActionList that fired already handles overlay emit.
+        for routine in self.routines:
+            if routine.action_list is not None and routine.action_list is not self.action_list:
+                routine.action_list.sync_pose_visibility(
+                    self.show_desired, self.show_actual
+                )
 
     def _routines_panel(self) -> ft.Control:
         return ft.Container(
@@ -799,22 +904,11 @@ class Sidebar:
                     ),
                     self._viz_status,
                     ft.Row(
-                        spacing=12,
+                        spacing=8,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         controls=[
-                            ft.Row(
-                                spacing=6,
-                                controls=[
-                                    ft.Container(width=10, height=10, bgcolor="#3B82F6", border_radius=2),
-                                    ft.Text("Desired", size=12),
-                                ],
-                            ),
-                            ft.Row(
-                                spacing=6,
-                                controls=[
-                                    ft.Container(width=10, height=10, bgcolor="#F97316", border_radius=2),
-                                    ft.Text("Actual + path", size=12),
-                                ],
-                            ),
+                            self._viz_desired_switch,
+                            self._viz_actual_switch,
                         ],
                     ),
                     ft.Container(
@@ -894,7 +988,8 @@ class Sidebar:
             self._viz_status.value = detail
             self._viz_status.color = ft.Colors.ERROR
             self._viz_sync_chrome(disabled=True)
-            self._viz_emit_clear()
+            if self.mode == MODE_VISUALIZE:
+                self._viz_emit_clear()
             if _is_mounted(self._visualize_path_field):
                 self._visualize_path_field.update()
             if _is_mounted(self._viz_status):
@@ -921,7 +1016,10 @@ class Sidebar:
             ft.Colors.AMBER_400 if result.warnings else ft.Colors.ON_SURFACE_VARIANT
         )
         self._viz_sync_chrome(disabled=False)
-        self._viz_emit_frame()
+        # Only push Visualize-mode frames when that tab is active. Actions
+        # Actual overlay reuses this loader and must not lock the field.
+        if self.mode == MODE_VISUALIZE:
+            self._viz_emit_frame()
         if _is_mounted(self._visualize_path_field):
             self._visualize_path_field.update()
         if _is_mounted(self._viz_status):

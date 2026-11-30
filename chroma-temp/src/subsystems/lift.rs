@@ -155,7 +155,13 @@ impl Lift {
         };
         self.cascade_to_height(desired_height);
     }
-    
+    pub fn starting_pos(&self) {
+        self.spawn_macro(Duration::from_millis(2000), |lift| async move {
+            lift.move_to(Angle::from_degrees(701.72)).await;
+            // println!("casc h: {}", lift.cascade_height().as_degrees());
+        })
+    }
+
     pub async fn auto_clamp_task(&self, timeout: u64) {
         let start = Instant::now();
         let distance = 3.0;

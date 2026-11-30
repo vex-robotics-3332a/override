@@ -2024,6 +2024,10 @@ class ActionList:
         self.on_dirty = on_dirty
         self.on_save = on_save
         self.on_export = on_export
+        # Overlay capture path + actual pose during Simulate (same CSV as Visualize).
+        self.on_simulate_capture = None
+        self.on_ensure_capture = None
+        self.on_pose_visibility = None
         self.history = history or ActionHistory()
         self._restoring = False
         self._dirty = False
@@ -2044,6 +2048,8 @@ class ActionList:
         self._playing = False
         self._playback_task = None
         self._slider_dragging = False
+        self._show_desired = True
+        self._show_actual = True
 
         self._editor_title_text = title_text("", size=TITLE_SIZE_EDITOR)
         self._editor_body = ft.Container(
@@ -2153,6 +2159,20 @@ class ActionList:
             on_change_end=self._on_slider_drag_end,
             expand=True,
         )
+        self._desired_switch = ft.Switch(
+            label="Desired",
+            value=True,
+            active_color=ft.Colors.BLUE_400,
+            tooltip="Show the simulated robot pose",
+            on_change=self._on_desired_toggle,
+        )
+        self._actual_switch = ft.Switch(
+            label="Actual",
+            value=True,
+            active_color=ft.Colors.ORANGE_400,
+            tooltip="Overlay pose_capture path + actual robot (same CSV as Visualize)",
+            on_change=self._on_actual_toggle,
+        )
         self._simulate_bar = ft.Container(
             padding=ft.Padding.only(top=8),
             content=ft.Column(
@@ -2161,10 +2181,10 @@ class ActionList:
                 controls=[
                     ft.Divider(height=1),
                     title_text("Simulate", size=16),
-                ft.Row(
+                    ft.Row(
                         spacing=4,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    controls=[
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        controls=[
                             self._play_button,
                             self._play_selection_button,
                             self._time_label,
@@ -2172,6 +2192,14 @@ class ActionList:
                         ],
                     ),
                     self._time_slider,
+                    ft.Row(
+                        spacing=8,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        controls=[
+                            self._desired_switch,
+                            self._actual_switch,
+                        ],
+                    ),
                 ],
             ),
         )
@@ -2449,16 +2477,67 @@ class ActionList:
             self._emit_playback_pose()
 
     def _emit_playback_pose(self):
-        if self.on_playback_pose is None:
+        if self.on_playback_pose is not None:
+            if self._timeline.duration_ms <= 0:
+                self.on_playback_pose(None)
+            elif not self._playing and self._play_time_ms <= 0 and not self._slider_dragging:
+                # At t=0 while idle, let the canvas use the editable start pose.
+                self.on_playback_pose(None)
+            else:
+                self.on_playback_pose(self._timeline.pose_at(self._play_time_ms))
+        self._emit_capture_overlay()
+
+    def _on_desired_toggle(self, e):
+        self._show_desired = bool(e.control.value)
+        if self.on_pose_visibility is not None:
+            self.on_pose_visibility(desired=self._show_desired)
+
+    def _on_actual_toggle(self, e):
+        want = bool(e.control.value)
+        if want and self.on_ensure_capture is not None:
+            err = self.on_ensure_capture()
+            if err:
+                self._show_actual = False
+                e.control.value = False
+                if _is_mounted(e.control):
+                    e.control.update()
+                self._toast(err)
+                return
+        self._show_actual = want
+        if self.on_pose_visibility is not None:
+            self.on_pose_visibility(actual=self._show_actual)
+        self._emit_capture_overlay()
+
+    def _emit_capture_overlay(self):
+        if self.on_simulate_capture is None:
             return
-        if self._timeline.duration_ms <= 0:
-            self.on_playback_pose(None)
+        if not self._show_actual:
+            self.on_simulate_capture(None)
             return
-        # At t=0 while idle, let the canvas use the editable start pose.
-        if not self._playing and self._play_time_ms <= 0 and not self._slider_dragging:
-            self.on_playback_pose(None)
-            return
-        self.on_playback_pose(self._timeline.pose_at(self._play_time_ms))
+        self.on_simulate_capture(self._play_time_ms)
+
+    def sync_pose_visibility(self, desired: bool, actual: bool):
+        """Match shared Desired/Actual toggles from Visualize / other routines."""
+        self._show_desired = bool(desired)
+        self._show_actual = bool(actual)
+        self._desired_switch.value = self._show_desired
+        self._actual_switch.value = self._show_actual
+        if _is_mounted(self._desired_switch):
+            self._desired_switch.update()
+        if _is_mounted(self._actual_switch):
+            self._actual_switch.update()
+
+    def refresh_capture_overlay(self):
+        """Re-push overlay after leaving Visualize or switching routines."""
+        if self._show_actual and self.on_ensure_capture is not None:
+            err = self.on_ensure_capture()
+            if err:
+                # Capture not available yet — hide overlay quietly; keep toggle on
+                # so a later Visualize Load / retry can show it.
+                if self.on_simulate_capture is not None:
+                    self.on_simulate_capture(None)
+                return
+        self._emit_capture_overlay()
 
     def _seek(self, t_ms: float, *, update_chrome: bool = True):
         duration = self._timeline.duration_ms
@@ -2600,6 +2679,19 @@ class ActionList:
             picked = list(multi or ()) + ([action] if action is not None else [])
             self._multi = [a for a in self.actions if any(a is p for p in picked)]
             self._multi_curves = []
+            # Shift-selecting whole groups omits ``group=``; recover it when the
+            # selection is exactly one full group so the editor stays group-aware.
+            if group is None and self._multi:
+                covered = [
+                    g for g in self._groups()
+                    if self._group_members(g)
+                    and all(any(m is a for a in self._multi) for m in self._group_members(g))
+                ]
+                if (
+                    len(covered) == 1
+                    and len(self._multi) == len(self._group_members(covered[0]))
+                ):
+                    self._selected_group = covered[0]
         single = len(self._multi) == 1
         for a in self.actions:
             a.selected = any(a is m for m in self._multi)
@@ -2745,8 +2837,13 @@ class ActionList:
     def focus_keys(self):
         """Route keys to the list so its shortcuts work after a click."""
         _TextFocus.field = None
-        if _is_mounted(self._key_sink):
-            self.page.run_task(self._key_sink.focus)
+        # The action list (and key sink) are unmounted in other sidebar tabs;
+        # focusing then raises once the session tears down.
+        if not _is_mounted(self.control) or not _is_mounted(self._key_sink):
+            return
+        if self.page is None:
+            return
+        self.page.run_task(self._key_sink.focus)
 
     def _reset_key_sink(self, e=None):
         self._key_sink.value = _KEY_SINK_TEXT
@@ -2769,7 +2866,7 @@ class ActionList:
         members = self._group_members(group)
         if keys.shift_held() and self.selected is not None:
             self._extend_selection(members)
-        elif self._selected_group is group:
+        elif self._is_sole_selected_group(group):
             self.select(None)
         else:
             self.select_many(members, group=group)
@@ -2998,6 +3095,22 @@ class ActionList:
     def _group_members(self, group: ActionGroup) -> list[RobotAction]:
         return [a for a in self.actions if a.group is group]
 
+    def _group_fully_in_selection(self, group: ActionGroup) -> bool:
+        members = self._group_members(group)
+        return bool(members) and all(any(m is a for a in self._multi) for m in members)
+
+    def _groups_in_selection(self) -> list[ActionGroup]:
+        return [g for g in self._groups() if self._group_fully_in_selection(g)]
+
+    def _is_sole_selected_group(self, group: ActionGroup) -> bool:
+        """True when ``group`` alone makes up the current selection."""
+        members = self._group_members(group)
+        if not members:
+            return False
+        if self._selected_group is group and len(self._multi) == len(members):
+            return True
+        return self._group_fully_in_selection(group) and len(self._multi) == len(members)
+
     def _rebuild_list(self, *, flush: bool = True):
         normalize_groups(self.actions)
         self._renumber_motions()
@@ -3014,7 +3127,7 @@ class ActionList:
                 self._wire_group(group)
                 members = self._group_members(group)
                 header = group.build_header(
-                    selected=self._selected_group is group,
+                    selected=self._selected_group is group or self._group_fully_in_selection(group),
                     count=len(members),
                     time_ms=sum(m.time for m in members),
                 )
@@ -3512,10 +3625,21 @@ class ActionList:
     def _ungroup(self, group: ActionGroup | None):
         if group is None:
             return
-        members = self._group_members(group)
+        self._ungroup_many([group])
+
+    def _ungroup_many(self, groups: list[ActionGroup | None]):
+        unique: list[ActionGroup] = []
+        for group in groups:
+            if group is not None and not any(group is g for g in unique):
+                unique.append(group)
+        if not unique:
+            return
+        members: list[RobotAction] = []
+        for group in unique:
+            members.extend(self._group_members(group))
         for action in members:
             action.group = None
-        if self._selected_group is group:
+        if members and any(any(m is a for a in self._multi) for m in members):
             self.select_many(members)
         else:
             self._rebuild_list()
@@ -3559,7 +3683,7 @@ class ActionList:
         if isinstance(target, tuple):
             return self.curve_selected(*target)
         if isinstance(target, ActionGroup):
-            return self._selected_group is target
+            return self._selected_group is target or self._group_fully_in_selection(target)
         return self._selected_curve is None and any(target is a for a in self._multi)
 
     def _menu_spec(self, target) -> list:
@@ -3578,7 +3702,7 @@ class ActionList:
                 _delete_entry(count, keeps_none),
             ]
         if isinstance(target, ActionGroup):
-            items = self._group_members(target)
+            items = self._multi if selected else self._group_members(target)
         else:
             items = self._multi if selected else [target]
         copyable = any(not isinstance(a, StartAction) for a in items)
@@ -3589,11 +3713,22 @@ class ActionList:
             None,
         ]
         if isinstance(target, ActionGroup):
+            groups = self._groups_in_selection() if selected else [target]
+            multi_groups = len(groups) > 1
+            delete_label = (
+                f"Delete {len(groups)} groups" if multi_groups else "Delete group"
+            )
             return spec + [
-                ("Rename group…", ft.Icons.EDIT, ("rename",), None, False),
-                ("Ungroup", ft.Icons.FOLDER_OFF, ("ungroup",), None, False),
+                ("Rename group…", ft.Icons.EDIT, ("rename",), None, multi_groups),
+                (
+                    "Ungroup" if not multi_groups else f"Ungroup {len(groups)} groups",
+                    ft.Icons.FOLDER_OFF,
+                    ("ungroup",),
+                    None,
+                    False,
+                ),
                 None,
-                ("Delete group", ft.Icons.DELETE_OUTLINE, ("delete",), None, False, True),
+                (delete_label, ft.Icons.DELETE_OUTLINE, ("delete",), None, False, True),
             ]
         spec.append(
             (
@@ -3658,7 +3793,12 @@ class ActionList:
         elif op == "rename":
             self._show_group_dialog(rename=target)
         elif op == "ungroup":
-            self._ungroup(target if isinstance(target, ActionGroup) else target.group)
+            if isinstance(target, ActionGroup) and self._target_selected(target):
+                groups = self._groups_in_selection() or [target]
+            else:
+                g = target if isinstance(target, ActionGroup) else getattr(target, "group", None)
+                groups = [g] if g is not None else []
+            self._ungroup_many(groups)
         elif op == "delete":
             self.delete_selection()
 
@@ -3682,10 +3822,8 @@ class ActionList:
             )
             self._apply_selection(True)
         else:
-            if self._selected_group is not None:
-                removed = self._group_members(self._selected_group)
-            else:
-                removed = [a for a in self._multi if a.deletable]
+            # ``_multi`` already holds every selected action, including whole groups.
+            removed = [a for a in self._multi if a.deletable]
             if not removed:
                 return False
             first_index = self.actions.index(removed[0])
@@ -3735,6 +3873,11 @@ class ActionList:
         if self._selected_curve is not None:
             n = len(self._multi_curves)
             return f"Curve {self._multi_curves[0] + 1}" if n == 1 else f"{n} curves"
+        groups = self._groups_in_selection()
+        if groups and sum(len(self._group_members(g)) for g in groups) == len(self._multi):
+            if len(groups) == 1:
+                return f'group "{groups[0].name}"'
+            return f"{len(groups)} groups"
         if self._selected_group is not None:
             return f'group "{self._selected_group.name}"'
         actions = [a for a in self._multi if not isinstance(a, StartAction)]
