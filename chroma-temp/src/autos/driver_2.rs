@@ -8,12 +8,13 @@ use alloc::rc::Rc;
 use core::time::Duration;
 use crate::helpers::*;
 use crate::motion_control::ramsete::*;
-use crate::localization::dsr::Wall;
+use crate::localization::dsr::{Dsrs, Wall};
 use futures_util::future::join;
 use vexide::smart::motor::BrakeMode;
 
 pub async fn run(robot: &mut Robot) {
 	let _log_task = spawn(Chassis::log_pose(Rc::clone(&robot.chassis.pose)));
+	let _distance_log_task = spawn(Dsrs::log_readings(Rc::clone(&robot.dsrs.left.sensor), Rc::clone(&robot.dsrs.front.sensor), Rc::clone(&robot.dsrs.right.sensor), Rc::clone(&robot.dsrs.back.sensor)));
 	// Start
 	robot.chassis.set_pose(Pose::new(9.215051002659719, 74.81801875168092, Angle::from_degrees(180.0)));
 

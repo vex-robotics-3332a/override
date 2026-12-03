@@ -1,8 +1,11 @@
 // Distance sensor resets: snap one pose axis to a field wall.
+use alloc::rc::Rc;
+use std::time::Instant;
 use vexide::math::Angle;
 use vexide::prelude::*;
 use crate::helpers::{CartesianVector, PolarVector, Pose};
-use crate::MM_PER_INCH;
+use crate::{MM_PER_INCH, SLEEP_INTERVAL, telemetry};
+use crate::telemetry::*;
 
 /// Inner wall-to-wall field size, in inches.
 pub const FIELD_WIDTH: f64 = 140.5;
@@ -39,8 +42,49 @@ pub struct Dsrs {
     pub back: Dsr,
 }
 
+impl Dsrs {
+    pub async fn log_readings(
+        left: Rc<DistanceSensor>,
+        front: Rc<DistanceSensor>,
+        right: Rc<DistanceSensor>,
+        back: Rc<DistanceSensor>,
+    ) {
+        let distances = TelemetryFile::new_csv(
+            "distance_readings.txt",
+            &["time", "left", "front", "right", "back"],
+        );
+        let sizes = TelemetryFile::new_csv(
+            "size_readings.txt",
+            &["time", "left", "front", "right", "back"],
+        );
+        let clock = Instant::now();
+
+        loop {
+            let current = clock.elapsed().as_millis();
+            let left_reading = raw_object(&left);
+            let front_reading = raw_object(&front);
+            let right_reading = raw_object(&right);
+            let back_reading = raw_object(&back);
+
+            telemetry!(distances, current, left_reading.0, front_reading.0, right_reading.0, back_reading.0);
+            telemetry!(sizes, current, left_reading.1, front_reading.1, right_reading.1, back_reading.1);
+            sleep(SLEEP_INTERVAL).await;
+        }
+    }
+}
+
+fn raw_object(sensor: &DistanceSensor) -> (f64, f64) {
+    match sensor.object() {
+        Ok(Some(object)) => (
+            object.distance as f64,
+            object.relative_size.map(f64::from).unwrap_or(-1.0),
+        ),
+        _ => (-1.0, -1.0),
+    }
+}
+
 pub struct Dsr {
-    pub sensor: DistanceSensor,
+    pub sensor: Rc<DistanceSensor>,
     /// Sensor position and facing relative to the tracking center, in the robot frame.
     pub offset: Pose,
     /// Fixed correction added to every reading, in inches.
@@ -48,7 +92,7 @@ pub struct Dsr {
 }
 
 impl Dsr {
-    pub fn new(sensor: DistanceSensor, offset: Pose, distance_offset: f64) -> Self {
+    pub fn new(sensor: Rc<DistanceSensor>, offset: Pose, distance_offset: f64) -> Self {
         Self { sensor, offset, distance_offset }
     }
     /// Corrected distance to the detected object in inches, or `None` if nothing is detected or the reading is invalid (exactly 0).

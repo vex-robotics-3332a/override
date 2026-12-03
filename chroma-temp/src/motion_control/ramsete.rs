@@ -159,18 +159,6 @@ impl MotionProfile {
 impl Chassis {
     pub async fn drive_along(&self, profile: &mut MotionProfile) {
         let clock = Instant::now();
-        let ct_e = TelemetryFile::new_csv(
-            "ct_e.txt",
-            &["timestamp", "cross track error"],
-            TelemetryFile::DEFAULT_BUFFER_SIZE,
-            TelemetryFile::DEFAULT_ITER_TIMEOUT,
-        );
-        let theta_e = TelemetryFile::new_csv(
-            "theta_e.txt",
-            &["timestamp", "heading error"],
-            TelemetryFile::DEFAULT_BUFFER_SIZE,
-            TelemetryFile::DEFAULT_ITER_TIMEOUT,
-        );
 
         profile.start();
         self.end_requested.set(false);
@@ -225,9 +213,6 @@ impl Chassis {
 
             dt.left_side.spin(left_velocity, left_accel);
             dt.right_side.spin(right_velocity, right_accel);
-
-            telemetry!(ct_e, time, error_pose.y);
-            telemetry!(theta_e, time, error_pose.heading.as_degrees());
 
             // Only arm the distance exit after leaving the end zone, so paths that end where they start don't exit immediately.
             let near_end = profile.distance_to_end(pose.x, pose.y) < self.config.exit_range;

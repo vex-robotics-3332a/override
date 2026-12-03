@@ -16,7 +16,6 @@ use crate::configs::ChassisConfig;
 pub struct Chassis {
     pub drivetrain: Rc<Mutex<Drivetrain>>,
     pub localization: Rc<Mutex<Localization>>,
-    pub imu: Rc<Mutex<InertialSensor>>,
     pub pose: Rc<Mutex<Pose>>,
     pub goal_reset: GoalReset,
     pub turn_pid: PIDController,
@@ -29,11 +28,9 @@ pub struct Chassis {
 impl Chassis {
     pub fn new(drivetrain: Rc<Mutex<Drivetrain>>, localization: Localization,  config: ChassisConfig, goal_reset: GoalReset, turn_pid: PIDController,) -> Self {
         let pose = Rc::clone(&localization.pose);
-        let imu = Rc::clone(&localization.imu);
         Self {
             drivetrain,
             localization: Rc::new(Mutex::new(localization)),
-            imu,
             pose,
             goal_reset,
             turn_pid,
@@ -98,10 +95,11 @@ impl Chassis {
 
         localization.try_lock().expect("Localization locked while starting localization").odometry.reset();
 
-        spawn( async move {
+        spawn(async move {
             loop {
+                let loc_tick_loop = Instant::now() + Duration::from_millis(10);
                 localization.try_lock().expect("Localization locked while running tick").run_tick();
-                sleep(SLEEP_INTERVAL).await;
+                sleep_until(loc_tick_loop).await;
             }
         }).detach();
     }
@@ -111,10 +109,7 @@ impl Chassis {
     }
 
     pub fn set_pose(&self, new_pose: Pose) {
-        *self.pose.try_lock().expect("Pose unexpectedly locked while writing!") = new_pose;
-        // pose uses CCW+, IMU heading() is CW+, and localization reads -imu.heading().
-        self.imu.try_lock().expect("IMU locked while resetting heading").set_heading(-new_pose.heading).ok();
-        self.localization.try_lock().expect("Localization locked while resetting heading").cancel_odometry_tick.set(true);
+        self.localization.try_lock().expect("Localization locked while setting pose").set_pose(new_pose);
     }
 
     /// Drives each side at a fixed voltage for `time`, then stops. Can be ended early with `end_motion`.
@@ -149,7 +144,7 @@ impl Chassis {
     pub async fn distance_reset(&self, dsr: &Dsr, wall: Wall) -> bool {
         for _ in 0..10 {
             if let Some(reset) = dsr.get_pose(self.get_pose(), wall) {
-                *self.pose.try_lock().expect("Pose locked during distance reset") = reset;
+                self.localization.try_lock().expect("Localization locked during distance reset").relocate(reset);
                 return true;
             }
             sleep(SLEEP_INTERVAL).await;
@@ -159,7 +154,7 @@ impl Chassis {
 
     pub fn goal_reset(&self, goal_position: (f64, f64)) {
         let new_pose = self.goal_reset.reset(self.get_pose(), Pose::new(goal_position.0, goal_position.1, Angle::ZERO));
-        *self.pose.try_lock().expect("bruh what") = new_pose;
+        self.localization.try_lock().expect("Localization locked during goal reset").relocate(new_pose);
     }
 
     pub fn set_brake_mode(&self, brake_mode: BrakeMode) {
@@ -171,8 +166,6 @@ impl Chassis {
         let pose_capture = TelemetryFile::new_csv(
             "pose_capture.txt",
             &["timestamp", "x", "y", "heading"],
-            TelemetryFile::DEFAULT_BUFFER_SIZE,
-            TelemetryFile::DEFAULT_ITER_TIMEOUT,
         );
 
         let clock = Instant::now();
