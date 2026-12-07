@@ -1,8 +1,13 @@
 use std::ops::{Add, Sub};
 
 /// Inner wall-to-wall field size, in inches. Origin is the corner at `(0, 0)`.
+/// PASTE: robot `mcl.rs` `FIELD_WIDTH` / `FIELD_HEIGHT` when those change.
 pub const FIELD_WIDTH: f64 = 140.5;
 pub const FIELD_HEIGHT: f64 = 140.5;
+/// Path-planner field art. The picture includes the 2" walls, so it is 4" larger
+/// than the inner field. Field `(0, 0)` is the inside corner, not the image corner.
+pub const FIELD_WALL_INCHES: f64 = 2.0;
+pub const FIELD_IMAGE_INCHES: f64 = FIELD_WIDTH + FIELD_WALL_INCHES * 2.0;
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Angle {
@@ -91,6 +96,8 @@ impl CartesianVector {
 }
 
 /// Heading with sin/cos cached so each particle does not recompute them.
+/// PASTE: robot `mcl.rs` `Heading` when that struct changes. `Heading::default`
+/// in the robot file is not used here.
 #[derive(Copy, Clone, Debug)]
 pub struct Heading {
     /// Kept so the heading can be recovered without `atan2`. Weighting uses `sin` and `cos`.

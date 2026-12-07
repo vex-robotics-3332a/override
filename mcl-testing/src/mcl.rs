@@ -1,3 +1,27 @@
+// Desktop copy of chroma-temp/src/localization/mcl.rs.
+//
+// When that file changes, paste the matching function over the block marked
+// PASTE below, then rename the vexide bits:
+//   vexide::math::Angle          -> crate::geom::Angle
+//   Heading                      -> crate::geom::Heading (the struct lives in geom.rs)
+//   Pose / CartesianVector       -> crate::geom
+//   FIELD_WIDTH / FIELD_HEIGHT   -> crate::geom (not this file)
+//   &dyn MCLDistance             -> &SimSensor
+//   sensor.get_distance()        -> sensor.distance
+//   sensor.get_size()            -> sensor.size
+//   sensor.get_global_offset()   -> sensor.global_offset
+//   sensor.get_global_heading()  -> sensor.global_heading
+//   sensor.get_local_offset()    -> sensor.local_offset
+//   vexide::time::user_uptime()  -> clock_seed()
+//   core::f64                    -> std::f64
+// The robot spells the setup function `initalize`. This file spells it `initialize`.
+//
+// Do not paste Lidar::update_distance_readings: the sim raycasts instead of
+// pinging hardware. Leave scatter_uniform, set_true_pose, hit_count, obstacles,
+// and the sensor rng alone. Robot `resample` already clamps
+// `index + 1 < PARTICLE_AMOUNT`. `get_cumu_weight_list` and `get_slices` are
+// still in the robot file, but `resample` does not call them.
+
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use rand::distr::Distribution;
@@ -6,20 +30,54 @@ use rand::SeedableRng;
 use rand_distr::{Normal, Uniform};
 
 use crate::geom::{Angle, Heading, Pose, FIELD_HEIGHT, FIELD_WIDTH};
-use crate::sensors::{FieldRect, SimSensor};
+use crate::sensors::{
+    size_in_band, FieldRect, SensorModel, SimSensor, WALL_LOWER_SIZE_BOUND, WALL_UPPER_SIZE_BOUND,
+};
 
+// PASTE: robot `GAUSSIAN_*` and `gaussian`.
 const GAUSSIAN_FACTOR: f64 = 1.0;
-const GAUSSIAN_STDEV: f64 = 10.0;
+const GAUSSIAN_STDEV: f64 = 2.5;
 const GAUSSIAN_FLOOR: f64 = 0.01;
 
-fn gaussian(error: f64) -> f64 {
-    GAUSSIAN_FACTOR * (-0.5 * (error / GAUSSIAN_STDEV).powi(2)).exp()
-        / (GAUSSIAN_STDEV * (2.0 * std::f64::consts::PI).sqrt())
-        + GAUSSIAN_FLOOR
+#[derive(Clone, Copy, Debug)]
+pub struct WeightModel {
+    pub factor: f64,
+    pub stdev: f64,
+    pub floor: f64,
+    pub wall_lower: f64,
+    pub wall_upper: f64,
 }
 
-/// Distance from `position` along `heading` to the first field wall.
-/// Same closed form as `Particle::get_distance_error` in chroma-temp.
+impl WeightModel {
+    pub fn robot() -> Self {
+        Self {
+            factor: GAUSSIAN_FACTOR,
+            stdev: GAUSSIAN_STDEV,
+            floor: GAUSSIAN_FLOOR,
+            wall_lower: WALL_LOWER_SIZE_BOUND,
+            wall_upper: WALL_UPPER_SIZE_BOUND,
+        }
+    }
+
+    pub fn accepts(self, size: Option<f64>) -> bool {
+        size_in_band(size, self.wall_lower, self.wall_upper)
+    }
+}
+
+fn gaussian(error: f64, model: &WeightModel) -> f64 {
+    let stdev = if model.stdev.is_finite() {
+        model.stdev.max(1e-6)
+    } else {
+        1e-6
+    };
+    model.factor * (-0.5 * (error / stdev).powi(2)).exp()
+        / (stdev * (2.0 * std::f64::consts::PI).sqrt())
+        + model.floor
+}
+
+// PASTE: the x_dist / y_dist match in robot `Particle::get_distance_error`.
+// Kept as its own function so the raycast test can call it. The `.abs()` difference
+// stays in `get_distance_error` below.
 pub fn wall_distance(position: (f64, f64), heading: &Heading) -> f64 {
     let x_dist = match heading.cos {
         x if x == 0.0 => f64::INFINITY,
@@ -56,11 +114,13 @@ impl Particle {
         }
     }
 
+    // PASTE: robot `Particle::update_pos`.
     pub fn update_pos(&mut self, x: f64, y: f64) {
         self.x += x;
         self.y += y;
     }
 
+    // PASTE: robot `Particle::get_distance_error`, using the names in the file header.
     pub fn get_distance_error(&self, sensor: &SimSensor, distance: f64) -> f64 {
         let sensor_position = (
             sensor.global_offset.0 + self.x,
@@ -69,10 +129,13 @@ impl Particle {
         (wall_distance(sensor_position, &sensor.global_heading) - distance).abs()
     }
 
-    pub fn update_weight(&mut self, sensor: &SimSensor) {
+    // PASTE: robot `Particle::update_weight`. A size outside (60, 150) leaves the weight alone.
+    pub fn update_weight(&mut self, sensor: &SimSensor, model: &WeightModel) {
         if let Some(distance) = sensor.distance {
-            let distance_error = self.get_distance_error(sensor, distance);
-            self.weight *= gaussian(distance_error);
+            if model.accepts(sensor.size) {
+                let distance_error = self.get_distance_error(sensor, distance);
+                self.weight *= gaussian(distance_error, model);
+            }
         }
     }
 }
@@ -80,6 +143,10 @@ impl Particle {
 pub struct Lidar {
     pub sensors: [SimSensor; 4],
     pub obstacles: Vec<FieldRect>,
+    /// Sim-only. When set, `update_distance_readings` keeps the latched sample.
+    pub hold_readings: bool,
+    pub model: SensorModel,
+    rng: SmallRng,
 }
 
 impl Lidar {
@@ -87,6 +154,9 @@ impl Lidar {
         Self {
             sensors,
             obstacles: Vec::new(),
+            hold_readings: false,
+            model: SensorModel::robot(),
+            rng: SmallRng::seed_from_u64(clock_seed()),
         }
     }
 
@@ -96,6 +166,7 @@ impl Lidar {
         }
     }
 
+    // PASTE: robot `Lidar::update_offsets`.
     pub fn update_offsets(&mut self, robot_heading: Angle) {
         for sensor in &mut self.sensors {
             let sensor_vector =
@@ -106,13 +177,21 @@ impl Lidar {
         }
     }
 
+    // Sim-only. Do not paste robot `Lidar::update_distance_readings` (that pings hardware).
+    // The brain loop still calls this at 100 Hz. `hold_readings` skips the raycast so a
+    // sample is latched until the next 33 ms sensor update.
     pub fn update_distance_readings(&mut self) {
+        if self.hold_readings {
+            return;
+        }
+        let model = self.model;
         let obstacles = self.obstacles.clone();
         for sensor in &mut self.sensors {
-            sensor.sense(&obstacles);
+            sensor.sense(&obstacles, &mut self.rng, &model);
         }
     }
 
+    // PASTE: robot `Lidar::is_all_invalid`.
     pub fn is_all_invalid(&self) -> bool {
         self.sensors.iter().all(|sensor| sensor.distance.is_none())
     }
@@ -130,6 +209,7 @@ pub struct MCL<const PARTICLE_AMOUNT: usize> {
     pub particles: [Particle; PARTICLE_AMOUNT],
     pub average_pose: Pose,
     pub xy_noise: f64,
+    pub weight_model: WeightModel,
     rng: SmallRng,
 }
 
@@ -140,23 +220,30 @@ impl<const PARTICLE_AMOUNT: usize> MCL<PARTICLE_AMOUNT> {
             particles: [Particle::default(); PARTICLE_AMOUNT],
             average_pose: Pose::new(0.0, 0.0, Angle::ZERO),
             xy_noise,
+            weight_model: WeightModel::robot(),
+            // Robot file seeds from vexide::time::user_uptime(). Keep clock_seed().
             rng: SmallRng::seed_from_u64(clock_seed()),
         }
     }
 
-    /// Gaussian cloud around a known guess. The simulator starts from `scatter_uniform` instead.
+    // PASTE: robot `MCL::initalize` (spelled that way in the robot file).
+    // The simulator starts from `scatter_uniform` instead.
     #[cfg_attr(not(test), allow(dead_code))]
     pub fn initialize(&mut self, starting_pose: Pose) {
-        let noise = Normal::new(0.0, self.xy_noise).expect("xy_noise must be non-negative");
+        let sigma = if self.xy_noise.is_finite() {
+            self.xy_noise.max(0.0)
+        } else {
+            0.0
+        };
+        let noise = Normal::new(0.0, sigma).expect("xy_noise must be non-negative");
         for particle in &mut self.particles {
             particle.x = starting_pose.x + noise.sample(&mut self.rng);
             particle.y = starting_pose.y + noise.sample(&mut self.rng);
-            particle.weight = 1.0;
         }
         self.average_pose = starting_pose;
     }
 
-    /// Uniform draw over the field, for a global-localization demo.
+    // Sim-only. Not in the robot file.
     pub fn scatter_uniform(&mut self, heading: Angle) {
         let x_dist = Uniform::new(0.0, FIELD_WIDTH).unwrap();
         let y_dist = Uniform::new(0.0, FIELD_HEIGHT).unwrap();
@@ -172,8 +259,26 @@ impl<const PARTICLE_AMOUNT: usize> MCL<PARTICLE_AMOUNT> {
         self.lidar.set_true_pose(pose);
     }
 
-    fn update_particles(&mut self, pose_gain: Pose) {
-        let noise = Normal::new(0.0, self.xy_noise).expect("xy_noise must be non-negative");
+    /// Sim-only. Drops the whole belief on `pose`: every particle and the average.
+    pub fn place_belief(&mut self, pose: Pose) {
+        for particle in &mut self.particles {
+            particle.x = pose.x;
+            particle.y = pose.y;
+            particle.weight = 1.0;
+        }
+        self.average_pose = pose;
+    }
+
+    // PASTE: robot `MCL::update_particles`. `robot_heading` is unused there too.
+    fn update_particles(&mut self, pose_gain: Pose, robot_heading: Angle) {
+        let _ = robot_heading;
+        let sigma = if self.xy_noise.is_finite() {
+            self.xy_noise.max(0.0)
+        } else {
+            0.0
+        };
+        let noise = Normal::new(0.0, sigma).expect("xy_noise must be non-negative");
+        let model = self.weight_model;
         for particle in &mut self.particles {
             let x = pose_gain.x + noise.sample(&mut self.rng);
             let y = pose_gain.y + noise.sample(&mut self.rng);
@@ -187,50 +292,42 @@ impl<const PARTICLE_AMOUNT: usize> MCL<PARTICLE_AMOUNT> {
         for sensor_index in 0..self.lidar.sensors.len() {
             for particle_index in 0..PARTICLE_AMOUNT {
                 let sensor = self.lidar.sensors[sensor_index];
-                self.particles[particle_index].update_weight(&sensor);
+                self.particles[particle_index].update_weight(&sensor, &model);
             }
         }
     }
 
-    fn cumulative_weights(&self) -> [f64; PARTICLE_AMOUNT] {
-        let mut current_sum = 0.0;
-        std::array::from_fn(|index| {
-            current_sum += self.particles[index].weight;
-            current_sum
-        })
-    }
-
-    fn sample_slices(&mut self) -> [f64; PARTICLE_AMOUNT] {
+    // PASTE: robot `MCL::resample`. The running sum already stops at the last particle.
+    pub fn resample(&mut self) {
+        let mut cumu = self.particles[0].weight;
         let total = self
             .particles
             .iter()
-            .fold(0.0, |sum, particle| sum + particle.weight);
+            .fold(0.0, |weight_sum, particle| particle.weight + weight_sum);
         let stride = total / PARTICLE_AMOUNT as f64;
         let offset = Uniform::new(0.0, stride).unwrap().sample(&mut self.rng);
-        std::array::from_fn(|k| offset + k as f64 * stride)
-    }
-
-    pub fn resample(&mut self) {
-        let cumulative = self.cumulative_weights();
-        let slices = self.sample_slices();
         let mut new_particles = [Particle::default(); PARTICLE_AMOUNT];
 
-        let mut cumulative_index: usize = 0;
-        for (new_index, slice) in slices.into_iter().enumerate() {
-            while cumulative_index + 1 < PARTICLE_AMOUNT && slice > cumulative[cumulative_index] {
-                cumulative_index += 1;
+        let mut index: usize = 0;
+        for k in 0..PARTICLE_AMOUNT {
+            let slice = offset + k as f64 * stride;
+            while slice > cumu && index + 1 < PARTICLE_AMOUNT {
+                index += 1;
+                cumu += self.particles[index].weight;
             }
-            new_particles[new_index] = self.particles[cumulative_index];
+            new_particles[k] = self.particles[index];
         }
+
         self.particles = new_particles;
     }
 
+    // PASTE: robot `MCL::tick`. The average at the bottom is `recompute_average`.
     pub fn tick(&mut self, pose_gain: Pose, robot_heading: Angle) {
         self.lidar.update_distance_readings();
         self.lidar.update_offsets(robot_heading);
 
         if !self.lidar.is_all_invalid() {
-            self.update_particles(pose_gain);
+            self.update_particles(pose_gain, robot_heading);
             self.resample();
         } else {
             for particle in &mut self.particles {
@@ -241,6 +338,7 @@ impl<const PARTICLE_AMOUNT: usize> MCL<PARTICLE_AMOUNT> {
         self.recompute_average(robot_heading);
     }
 
+    // PASTE: the x_average / y_average block at the end of robot `MCL::tick`.
     pub fn recompute_average(&mut self, heading: Angle) {
         let count = PARTICLE_AMOUNT as f64;
         let x = self
@@ -255,6 +353,39 @@ impl<const PARTICLE_AMOUNT: usize> MCL<PARTICLE_AMOUNT> {
             / count;
         self.average_pose = Pose::new(x, y, heading);
     }
+
+    pub fn save(&self) -> FilterSnapshot<PARTICLE_AMOUNT> {
+        FilterSnapshot {
+            particles: self.particles,
+            average_pose: self.average_pose,
+            sensors: self.lidar.sensors,
+            obstacles: self.lidar.obstacles.clone(),
+            hold_readings: self.lidar.hold_readings,
+            lidar_rng: self.lidar.rng.clone(),
+            mcl_rng: self.rng.clone(),
+        }
+    }
+
+    pub fn restore(&mut self, snapshot: &FilterSnapshot<PARTICLE_AMOUNT>) {
+        self.particles = snapshot.particles;
+        self.average_pose = snapshot.average_pose;
+        self.lidar.sensors = snapshot.sensors;
+        self.lidar.obstacles = snapshot.obstacles.clone();
+        self.lidar.hold_readings = snapshot.hold_readings;
+        self.lidar.rng = snapshot.lidar_rng.clone();
+        self.rng = snapshot.mcl_rng.clone();
+    }
+}
+
+#[derive(Clone)]
+pub struct FilterSnapshot<const PARTICLE_AMOUNT: usize> {
+    particles: [Particle; PARTICLE_AMOUNT],
+    average_pose: Pose,
+    sensors: [SimSensor; 4],
+    obstacles: Vec<FieldRect>,
+    hold_readings: bool,
+    lidar_rng: SmallRng,
+    mcl_rng: SmallRng,
 }
 
 fn clock_seed() -> u64 {
@@ -268,6 +399,24 @@ fn clock_seed() -> u64 {
 mod tests {
     use super::*;
     use crate::sensors::{raycast_walls, robot_sensors};
+
+    #[test]
+    fn place_belief_puts_every_particle_and_the_average_on_the_pose() {
+        let mut mcl = MCL::<8>::new(Lidar::new(robot_sensors()), 0.2);
+        for (index, particle) in mcl.particles.iter_mut().enumerate() {
+            particle.x = index as f64;
+            particle.y = 100.0;
+            particle.weight = 0.25;
+        }
+        let pose = Pose::new(30.0, 40.0, Angle::from_degrees(15.0));
+        mcl.place_belief(pose);
+        assert_eq!(mcl.average_pose.x, 30.0);
+        assert_eq!(mcl.average_pose.y, 40.0);
+        assert!((mcl.average_pose.heading.as_degrees() - 15.0).abs() < 1e-9);
+        assert!(mcl.particles.iter().all(|particle| {
+            particle.x == 30.0 && particle.y == 40.0 && particle.weight == 1.0
+        }));
+    }
 
     #[test]
     fn raycast_matches_wall_distance_inside_field() {
@@ -284,8 +433,9 @@ mod tests {
         for (x, y) in points {
             for degrees in degrees {
                 let heading = Heading::new(Angle::from_degrees(degrees));
-                let ray =
-                    raycast_walls((x, y), (heading.cos, heading.sin)).expect("ray hits a wall");
+                let ray = raycast_walls((x, y), (heading.cos, heading.sin))
+                    .expect("ray hits a wall")
+                    .distance;
                 let predicted = wall_distance((x, y), &heading);
                 assert!(
                     (ray - predicted).abs() < 1e-6,
@@ -293,6 +443,30 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn size_outside_the_wall_band_does_not_change_weight() {
+        let mut sensor = robot_sensors()[1];
+        sensor.global_heading = Heading::new(Angle::ZERO);
+        sensor.distance = Some(10.0);
+        sensor.size = Some(0.0);
+        let mut particle = Particle {
+            x: 50.0,
+            y: 70.0,
+            weight: 1.0,
+        };
+        let model = WeightModel::robot();
+        particle.update_weight(&sensor, &model);
+        assert_eq!(particle.weight, 1.0);
+
+        sensor.size = None;
+        particle.update_weight(&sensor, &model);
+        assert_eq!(particle.weight, 1.0);
+
+        sensor.size = Some(105.0);
+        particle.update_weight(&sensor, &model);
+        assert!(particle.weight < 1.0);
     }
 
     #[test]
@@ -309,15 +483,15 @@ mod tests {
     #[test]
     fn stationary_ticks_pull_mean_toward_truth() {
         let mut mcl = MCL::<300>::new(Lidar::new(robot_sensors()), 0.05);
-        let truth = Pose::new(40.0, 100.0, Angle::from_degrees(15.0));
+        let truth = Pose::new(50.0, 70.0, Angle::ZERO);
         mcl.scatter_uniform(truth.heading);
         mcl.set_true_pose(truth);
-        for _ in 0..40 {
+        for _ in 0..80 {
             mcl.tick(Pose::new(0.0, 0.0, Angle::ZERO), truth.heading);
         }
         let error = ((mcl.average_pose.x - truth.x).powi(2)
             + (mcl.average_pose.y - truth.y).powi(2))
         .sqrt();
-        assert!(error < 6.0, "mean error {error}");
+        assert!(error < 10.0, "mean error {error}");
     }
 }

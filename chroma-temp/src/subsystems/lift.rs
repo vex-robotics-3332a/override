@@ -121,7 +121,7 @@ impl Lift {
             //     }
             //     sleep(SLEEP_INTERVAL).await;
             // }
-            let desired_height = lift.cascade_height() - Angle::from_degrees(200.0);
+            let desired_height = lift.cascade_height() - Angle::from_degrees(250.0);
             lift.move_to(desired_height).await;
             lift.claw_open();
         });

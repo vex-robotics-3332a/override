@@ -22,7 +22,7 @@ pub const WALL_UPPER_SIZE_BOUND: f64 = 150.0;
 //we're also not correcting heading cuz FUCK THAT (and imu has a drift of >1° over 2 min)
 
 const GAUSSIAN_FACTOR: f64 = 1.0;
-const GAUSSIAN_STDEV: f64 = 3.0;
+const GAUSSIAN_STDEV: f64 = 2.5;
 const GAUSSIAN_FLOOR: f64 = 0.01;
 
 fn gaussian(error: f64) -> f64 {

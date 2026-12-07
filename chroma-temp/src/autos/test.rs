@@ -11,26 +11,33 @@ use crate::motion_control::ramsete::*;
 use crate::localization::dsr::{Dsrs, Wall};
 use futures_util::future::join;
 use vexide::smart::motor::BrakeMode;
+use crate::telemetry::*;
 
 pub async fn run(robot: &mut Robot) {
 	let _log_task = spawn(Chassis::log_pose(Rc::clone(&robot.chassis.pose)));
 	let _distance_log_task = spawn(Dsrs::log_readings(Rc::clone(&robot.dsrs.left.sensor), Rc::clone(&robot.dsrs.front.sensor), Rc::clone(&robot.dsrs.right.sensor), Rc::clone(&robot.dsrs.back.sensor)));
+	let _odometry_log_task = spawn(Chassis::log_odometry(Rc::clone(&robot.chassis.localization)));
 	// Start
-	robot.chassis.set_pose(Pose::new(23.20279766373686, 22.970423319976675, Angle::from_degrees(0.0)));
-
-	// Action 1
-	sleep(Duration::from_millis(5000)).await;
+	robot.chassis.set_pose(Pose::new(38.60238057759293, 19.695368170318744, Angle::from_degrees(200.0)));
 
 	// Motion 1
 	let mut motion1 = MotionProfile::new("test/motion1.json");
 	robot.chassis.drive_along(&mut motion1).await;
 
-	// Action 2
-	sleep(Duration::from_millis(200)).await;
-	robot.chassis.turn(100.0, 0.0, 1000.0).await;
-
 	// Motion 2
 	let mut motion2 = MotionProfile::new("test/motion2.json");
 	robot.chassis.drive_along(&mut motion2).await;
 
+	// Action 1
+	sleep(Duration::from_millis(150)).await;
+
+	// Motion 3
+	let mut motion3 = MotionProfile::new("test/motion3.json");
+	robot.chassis.drive_along(&mut motion3).await;
+
+	// Motion 4
+	let mut motion4 = MotionProfile::new("test/motion4.json");
+	robot.chassis.drive_along(&mut motion4).await;
+
+	TelemetryFile::flush_all();
 }

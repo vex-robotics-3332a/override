@@ -675,7 +675,7 @@ def default_curve_points(previous_pose: tuple[float, float, float] | None) -> li
     step = 6.0
 
     if previous_pose is None:
-        px, py, heading = 24.0, 24.0, 0.0
+        px, py, heading = 22.0, 22.0, 0.0
     else:
         px, py, heading = previous_pose
 
@@ -831,7 +831,7 @@ class StartAction(RobotAction):
     icon = ft.Icons.MY_LOCATION
     deletable = False
 
-    def __init__(self, x: float = 24.0, y: float = 24.0, heading: float = 0.0, name: str = "Start"):
+    def __init__(self, x: float = 22.0, y: float = 22.0, heading: float = 0.0, name: str = "Start"):
         super().__init__(name)
         self.x = clamp_field_coord(x)
         self.y = clamp_field_coord(y)

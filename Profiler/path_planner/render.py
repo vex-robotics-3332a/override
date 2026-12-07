@@ -5,7 +5,7 @@ import flet.canvas as cv
 
 import keys
 from actions import CanvasCurve
-from motion import FIELD_SIZE_IN, clamp_field_coord, clamp_field_point
+from motion import FIELD_SIZE_IN, WALL_THICKNESS_IN, clamp_field_coord, clamp_field_point
 from robot import RobotSpecs, get_robot_specs
 from robot_image import RobotImage, image_box, new_image_control, place_image
 
@@ -180,14 +180,19 @@ class FieldCanvas:
         return self._size / FIELD_SIZE_IN * self._zoom
 
     def field_to_screen(self, x: float, y: float) -> tuple[float, float]:
+        # Image origin is the outer wall corner; field (0, 0) is inset by the wall.
         scale = self._scale()
-        return (x * scale - self._pan[0], (FIELD_SIZE_IN - y) * scale - self._pan[1])
+        ix = x + WALL_THICKNESS_IN
+        iy = y + WALL_THICKNESS_IN
+        return (ix * scale - self._pan[0], (FIELD_SIZE_IN - iy) * scale - self._pan[1])
 
     def screen_to_field(self, px: float, py: float) -> tuple[float, float]:
         if self._size == 0:
             return (0.0, 0.0)
         scale = self._scale()
-        return ((px + self._pan[0]) / scale, FIELD_SIZE_IN - (py + self._pan[1]) / scale)
+        ix = (px + self._pan[0]) / scale
+        iy = FIELD_SIZE_IN - (py + self._pan[1]) / scale
+        return (ix - WALL_THICKNESS_IN, iy - WALL_THICKNESS_IN)
 
     # --- zoom / pan -------------------------------------------------------
 
@@ -210,7 +215,10 @@ class FieldCanvas:
         fx, fy = self.screen_to_field(sx, sy)
         self._zoom = min(MAX_ZOOM, max(1.0, self._zoom * factor))
         scale = self._scale()
-        self._set_pan(fx * scale - sx, (FIELD_SIZE_IN - fy) * scale - sy)
+        self._set_pan(
+            (fx + WALL_THICKNESS_IN) * scale - sx,
+            (FIELD_SIZE_IN - (fy + WALL_THICKNESS_IN)) * scale - sy,
+        )
         self._apply_view()
 
     def _apply_view(self):

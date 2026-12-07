@@ -156,7 +156,7 @@ def build_routine_timeline(actions) -> Timeline:
     samples: list[tuple[float, float, float, float]] = []
     spans: dict[str, tuple[float, float]] = {}
     t_offset = 0.0
-    pose = (24.0, 24.0, 0.0)
+    pose = (22.0, 22.0, 0.0)
 
     for action in actions:
         if isinstance(action, BreakpointAction):
@@ -204,6 +204,6 @@ def build_routine_timeline(actions) -> Timeline:
         t_offset = _hold(samples, t_offset, pose, getattr(action, "time", 0.0) or 0.0)
 
     if not samples:
-        samples = [(0.0, 24.0, 24.0, 0.0)]
+        samples = [(0.0, 22.0, 22.0, 0.0)]
 
     return Timeline(samples, spans)

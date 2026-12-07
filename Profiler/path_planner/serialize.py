@@ -126,8 +126,8 @@ def action_from_json(data: dict[str, Any]):
     kind = data.get("type")
     if kind == "start":
         start = StartAction(
-            x=clamp_field_coord(float(data.get("x", 24.0))),
-            y=clamp_field_coord(float(data.get("y", 24.0))),
+            x=clamp_field_coord(float(data.get("x", 22.0))),
+            y=clamp_field_coord(float(data.get("y", 22.0))),
             heading=float(data.get("heading", 0.0)),
             name=str(data.get("name", "Start")),
         )

@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "name": "test3",
+  "path": "autos/test3.rs",
+  "actions": [
+    {
+      "type": "start",
+      "name": "Start",
+      "x": 38.8289,
+      "y": 19.6156,
+      "heading": 203.0,
+      "time": 0.0
+    },
+    {
+      "type": "motion",
+      "id": 1,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 5.0,
+      "curves": [
+        {
+          "points": [
+            [
+              38.8289,
+              19.6156
+            ],
+            [
+              32.18738535185847,
+              16.79644429037673
+            ],
+            [
+              32.60287227827395,
+              17.733394116711352
+            ],
+            [
+              30.467627673694857,
+              19.250678706528248
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 1,
+        "name": "2nd wall pin",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 2,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 40.0,
+      "curves": [
+        {
+          "points": [
+            [
+              30.467627673694857,
+              19.250678706528248
+            ],
+            [
+              32.684119548347404,
+              17.67566057621544
+            ],
+            [
+              35.09010540047832,
+              16.458547731887354
+            ],
+            [
+              38.901226560976134,
+              12.582986888593354
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        },
+        {
+          "points": [
+            [
+              38.901226560976134,
+              12.582986888593354
+            ],
+            [
+              39.68026163350238,
+              11.790779636320886
+            ],
+            [
+              40.90335714109091,
+              10.609082056498181
+            ],
+            [
+              43.29139773824711,
+              5.115734794863528
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 1,
+        "name": "2nd wall pin",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 1",
+      "code": "robot.chassis.drive_raw_v(-6.0, -12.0, Duration::from_millis(100)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-6.0, -12.0, Duration::from_millis(100)).await;\nrobot.chassis.turn_with_conditions(100.0, 20.0, 50.0, true, 1000.0, \"none\").await;",
+      "time": 500.0,
+      "group": {
+        "id": 2,
+        "name": "toggle",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 3,
+      "g1_continuity": false,
+      "snap_to_previous": false,
+      "start_speed": 20.0,
+      "end_speed": 30.0,
+      "curves": [
+        {
+          "points": [
+            [
+              46.70713339336452,
+              9.32711257325036
+            ],
+            [
+              52.02226413028644,
+              10.58492284002844
+            ],
+            [
+              54.38988692606797,
+              12.003518667545535
+            ],
+            [
+              58.92223239326261,
+              12.892528120030391
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        },
+        {
+          "points": [
+            [
+              58.92223239326261,
+              12.892528120030391
+            ],
+            [
+              62.00887184825562,
+              13.48127948931122
+            ],
+            [
+              69.97466252923773,
+              12.797216212869102
+            ],
+            [
+              70.04227789179166,
+              3.391855158467706
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 2,
+        "name": "toggle",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 2",
+      "code": "robot.toggle.auto_toggle_loop(Duration::from_millis(700)).await;",
+      "time": 0.0,
+      "group": {
+        "id": 2,
+        "name": "toggle",
+        "collapsed": false
+      }
+    }
+  ]
+}

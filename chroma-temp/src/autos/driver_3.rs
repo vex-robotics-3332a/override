@@ -15,6 +15,7 @@ use vexide::smart::motor::BrakeMode;
 pub async fn run(robot: &mut Robot) {
 	let _log_task = spawn(Chassis::log_pose(Rc::clone(&robot.chassis.pose)));
 	let _distance_log_task = spawn(Dsrs::log_readings(Rc::clone(&robot.dsrs.left.sensor), Rc::clone(&robot.dsrs.front.sensor), Rc::clone(&robot.dsrs.right.sensor), Rc::clone(&robot.dsrs.back.sensor)));
+	let _odometry_log_task = spawn(Chassis::log_odometry(Rc::clone(&robot.chassis.localization)));
 	// Start
 	robot.chassis.set_pose(Pose::new(8.98857, 68.8987, Angle::from_degrees(180.0)));
 

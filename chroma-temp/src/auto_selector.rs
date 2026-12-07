@@ -62,8 +62,17 @@ fn far_3(robot: &mut Robot) -> LocalBoxFuture<'_, ()> {
     Box::pin(autos::far_3::run(robot))
 }
 
+fn far_1p2p(robot: &mut Robot) -> LocalBoxFuture<'_, ()> {
+    Box::pin(autos::far_1p2p::run(robot))
+}
+
+fn test3(robot: &mut Robot) -> LocalBoxFuture<'_, ()> {
+    Box::pin(autos::test3::run(robot))
+}
+
 pub const AUTOS: &[AutoRoutine] = &[
-    AutoRoutine { name: "Test", run: test },
+    AutoRoutine { name: "Test3", run: test3 },
+    AutoRoutine { name: "far_1p2p", run: far_1p2p },
     AutoRoutine { name: "Skills", run: skills },
     AutoRoutine { name: "far_3", run: far_3 },
     AutoRoutine { name: "driver_2", run: driver_2 },

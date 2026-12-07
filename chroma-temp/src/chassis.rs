@@ -180,6 +180,31 @@ impl Chassis {
         }
     }
 
+    /// Writes each odometry step MCL already applied: global inches and IMU heading.
+    pub async fn log_odometry(localization: Rc<Mutex<Localization>>) {
+        let deltas = Rc::clone(
+            &localization
+                .try_lock()
+                .expect("Localization locked while starting odometry log")
+                .odometry_deltas,
+        );
+        deltas.borrow_mut().clear();
+
+        let odometry = TelemetryFile::new_csv(
+            "odometry.txt",
+            &["time", "dx", "dy", "heading"],
+        );
+        let clock = Instant::now();
+
+        loop {
+            let sample = deltas.borrow_mut().pop_front();
+            if let Some(sample) = sample {
+                telemetry!(odometry, clock.elapsed().as_millis(), sample.x, sample.y, sample.heading);
+            }
+            sleep(SLEEP_INTERVAL).await;
+        }
+    }
+
     pub fn op_control_tick(&mut self, controller_state: &ControllerState) {
         let left_stick = controller_state.left_stick;
         let right_stick = controller_state.right_stick;

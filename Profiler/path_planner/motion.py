@@ -1,6 +1,8 @@
 from math import atan2, cos, degrees, hypot, radians, sin
 
 FIELD_SIZE_IN = 144.0
+# Field image includes the perimeter wall; (0, 0) is the inner corner.
+WALL_THICKNESS_IN = 2.0
 _DEFAULT_HANDLE_IN = 6.0
 
 

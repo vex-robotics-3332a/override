@@ -36,6 +36,7 @@ use subsystems::toggles::Toggle;
 use crate::auto_selector::{AutoSelector, AUTOS};
 use crate::chassis::Chassis;
 use crate::localization::distance_sensor::MountedDistanceSensor;
+use crate::localization::imu::Imu;
 use crate::localization::localization::Localization;
 use crate::localization::mcl::{Lidar, MCL};
 use crate::configs::*;
@@ -102,7 +103,10 @@ async fn main(peripherals: Peripherals) {
         Box::new(vertical_encoder),
         Box::new(NullPod::new()));
 
-    let imu = InertialSensor::new(peripherals.port_14);
+    // Spun 10 revolutions (3600°) and realigned to a floor mark. IMU residuals:
+    // -27.35°, -26.23°, -25.35°. Mean shortfall 26.31° per 3600°.
+    let offset_factor = 3600.0 / (3600.0 - (27.35 + 26.23 + 25.35) / 3.0);
+    let imu = Imu::new(InertialSensor::new(peripherals.port_14), offset_factor);
     
     // One device per port. Distance resets and MCL both read these.
     let left_distance = Rc::new(DistanceSensor::new(peripherals.port_3));
@@ -111,14 +115,14 @@ async fn main(peripherals: Peripherals) {
     let back_distance = Rc::new(DistanceSensor::new(peripherals.port_8));
     
     let left_offset = Pose::new(-0.25, 5.567, Angle::from_degrees(90.0));
-    let front_offset = Pose::new(4.5555, 1.630, Angle::from_degrees(0.0));
+    let front_offset = Pose::new(1.630, 4.5555, Angle::from_degrees(0.0));
     let right_offset = Pose::new(-0.25, -5.567, Angle::from_degrees(270.0));
     let back_offset = Pose::new(-3.436, -4.263, Angle::from_degrees(180.0));
 
     let left_dsr = Dsr::new(Rc::clone(&left_distance), left_offset, 0.5);
     let front_dsr = Dsr::new(Rc::clone(&front_distance), front_offset, -0.25);
     let right_dsr = Dsr::new(Rc::clone(&right_distance), right_offset, 0.4);
-    let back_dsr = Dsr::new(Rc::clone(&back_distance), back_offset, -0.25);
+    let back_dsr = Dsr::new(Rc::clone(&back_distance), back_offset, -0.5);
 
     let mcl = MCL::new(
         Lidar::new(vec![
@@ -127,7 +131,7 @@ async fn main(peripherals: Peripherals) {
             Box::new(MountedDistanceSensor::new(right_distance, right_offset, 0.4)),
             Box::new(MountedDistanceSensor::new(back_distance, back_offset, -0.25)),
         ]),
-        0.04,
+        0.1,
     );
     let localization = Localization::new(odometry, imu, mcl);
     let goal_reset = GoalReset::new(3.225, 5.054);
@@ -192,7 +196,7 @@ async fn main(peripherals: Peripherals) {
     /* Task Spawning */
     println!("hiii!");
     TelemetryFile::register("mcl_performance.txt", &["time"]);
-    TelemetryFile::register("odometry.txt", &["time", "delta"]);
+    TelemetryFile::register("heading.txt", &["time", "heading"]);
     robot.lift.reset_encoder();
     robot.chassis.init().await;
     robot.chassis.start_localization();
@@ -218,11 +222,10 @@ async fn main(peripherals: Peripherals) {
     //         sleep(Duration::from_millis(300)).await;
     //     }
     // }).detach();
-    // robot.chassis.turn(100.0, 45.0, 1000.0).await;
     // robot.chassis.turn_with_conditions(100.0, 90.0, 20.0, true, 1000.0, "none").await;
     // println!("Right after turn: {:.2}", robot.chassis.get_heading().as_degrees());
-
-    // autos::test::run(&mut robot).await;
+    robot.lift.claw_open();
+    robot.lift.starting_pos();
     robot.compete().await;
 }
 

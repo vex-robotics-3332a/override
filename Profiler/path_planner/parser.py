@@ -22,12 +22,15 @@ use alloc::rc::Rc;
 use core::time::Duration;
 use crate::helpers::*;
 use crate::motion_control::ramsete::*;
-use crate::localization::dsr::Wall;
+use crate::localization::dsr::{Dsrs, Wall};
 use futures_util::future::join;
 use vexide::smart::motor::BrakeMode;
+use crate::telemetry::*;
 
 pub async fn run(robot: &mut Robot) {
 	let _log_task = spawn(Chassis::log_pose(Rc::clone(&robot.chassis.pose)));
+	let _distance_log_task = spawn(Dsrs::log_readings(Rc::clone(&robot.dsrs.left.sensor), Rc::clone(&robot.dsrs.front.sensor), Rc::clone(&robot.dsrs.right.sensor), Rc::clone(&robot.dsrs.back.sensor)));
+	let _odometry_log_task = spawn(Chassis::log_odometry(Rc::clone(&robot.chassis.localization)));
 """
 
 
@@ -88,8 +91,10 @@ def export_routine_macro(routine, code_root: str | None = None) -> Path:
                     for line in code.rstrip("\n").split("\n"):
                         macro.write(f"\t{line}\n" if line.strip() else "\n")
             if type == "breakpoint" and action.get("enabled", True):
+                macro.write("\tTelemetryFile::flush_all();\n")
                 macro.write("\treturn;\n")
             macro.write("\n")
+        macro.write("\tTelemetryFile::flush_all();\n")
         macro.write("}\n")
     return out_path
 

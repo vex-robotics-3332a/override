@@ -6,8 +6,8 @@
     {
       "type": "start",
       "name": "Start",
-      "x": 13.755098187311178,
-      "y": 48.34157987387043,
+      "x": 11.7551,
+      "y": 46.3416,
       "heading": 0.0,
       "time": 0.0
     },
@@ -22,20 +22,20 @@
         {
           "points": [
             [
-              13.755098187311178,
-              48.34157987387043
+              11.7551,
+              46.3416
             ],
             [
-              15.695213654545453,
-              48.34157987387043
+              13.695213654649844,
+              46.3416
             ],
             [
-              16.87193513931746,
-              48.335888207098506
+              14.871935139317461,
+              46.335888207098506
             ],
             [
-              19.792119354140098,
-              48.38867309065189
+              17.792119354140098,
+              46.38867309065189
             ]
           ],
           "max_speed": 50.0,
@@ -67,25 +67,25 @@
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 0.0,
-      "end_speed": 20.0,
+      "end_speed": 70.0,
       "curves": [
         {
           "points": [
             [
-              19.792119354140098,
-              48.38867309065189
+              17.792119354140098,
+              46.38867309065189
             ],
             [
-              15.259102842297873,
-              48.306734852814486
+              13.259102842297873,
+              46.306734852814486
             ],
             [
-              13.993531239941479,
-              48.3452267613698
+              11.993531239941479,
+              46.3452267613698
             ],
             [
-              12.331805409125769,
-              48.33899564354503
+              10.331805409125769,
+              46.33899564354503
             ]
           ],
           "max_speed": 100.0,
@@ -103,7 +103,7 @@
     {
       "type": "action",
       "name": "Action 2",
-      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(200)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(12.0, 12.0, Duration::from_millis(300)).await;\n//robot.chassis.turn_with_conditions(100.0, 270.0, 20.0, false, 1000.0, \"left\").await;\nrobot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;\nrobot.chassis.distance_reset(&robot.dsrs.right, Wall::Bottom).await;",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(200)).await;\nrobot.lift.claw_close();\nrobot.chassis.turn_with_conditions(100.0, 75.0, 50.0, false, 2000.0, \"none\").await;\n//robot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;\n//robot.chassis.distance_reset(&robot.dsrs.right, Wall::Bottom).await;",
       "time": 700.0,
       "group": {
         "id": 1,
@@ -115,77 +115,49 @@
       "type": "motion",
       "id": 3,
       "g1_continuity": false,
-      "snap_to_previous": false,
-      "start_speed": 20.0,
-      "end_speed": 5.0,
+      "snap_to_previous": true,
+      "start_speed": 30.0,
+      "end_speed": 10.0,
       "curves": [
         {
           "points": [
             [
-              18.6145833281017,
-              48.32477401120285
+              10.331805409125769,
+              46.33899564354503
             ],
             [
-              12.775287409743905,
-              48.3966924161476
+              11.3712501350182,
+              50.87190160251819
             ],
             [
-              11.428468044574132,
-              71.92674028687394
+              10.235528521695112,
+              51.26904169171241
             ],
             [
-              18.084599377081805,
-              71.7384463352529
+              11.48248994706583,
+              58.70887745196134
             ]
           ],
           "max_speed": 100.0,
-          "reversed": true
-        }
-      ],
-      "code": "",
-      "timeout": null,
-      "group": {
-        "id": 2,
-        "name": "Toggle",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "action",
-      "name": "Action 3",
-      "code": "robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;\nrobot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;",
-      "time": 0.0,
-      "group": {
-        "id": 2,
-        "name": "Toggle",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "motion",
-      "id": 4,
-      "g1_continuity": true,
-      "snap_to_previous": true,
-      "start_speed": 20.0,
-      "end_speed": 20.0,
-      "curves": [
+          "reversed": false
+        },
         {
           "points": [
             [
-              18.084599377081805,
-              71.7384463352529
+              11.48248994706583,
+              58.70887745196134
             ],
             [
-              15.302992987509938,
-              71.81713463522512
+              11.877545105261728,
+              60.940533818747994
             ],
             [
-              13.868567005444591,
-              71.90834538106014
+              10.44807726059896,
+              69.96743571828023
             ],
             [
-              9.170601121186301,
-              71.93332666307788
+              2.178069503600132,
+              70.03868754124838
             ]
           ],
           "max_speed": 100.0,
@@ -197,18 +169,29 @@
       "group": {
         "id": 2,
         "name": "Toggle",
-        "collapsed": false
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 3",
+      "code": "//robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;\n//robot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;",
+      "time": 0.0,
+      "group": {
+        "id": 2,
+        "name": "Toggle",
+        "collapsed": true
       }
     },
     {
       "type": "action",
       "name": "Action 4",
-      "code": "robot.toggle.auto_toggle_loop(Duration::from_millis(1000)).await;\nrobot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;\nrobot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;",
+      "code": "robot.toggle.auto_toggle_loop(Duration::from_millis(1000)).await;\n//robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;\n//robot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;",
       "time": 0.0,
       "group": {
         "id": 2,
         "name": "Toggle",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -218,42 +201,42 @@
       "group": {
         "id": 2,
         "name": "Toggle",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
       "type": "motion",
-      "id": 5,
+      "id": 4,
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 10.0,
-      "end_speed": 10.0,
+      "end_speed": 25.0,
       "curves": [
         {
           "points": [
             [
-              9.170601121186301,
-              71.93332666307788
+              2.178069503600132,
+              70.03868754124838
             ],
             [
-              18.667935603358757,
-              71.88282489338413
+              16.668488953447753,
+              69.92881266951849
             ],
             [
-              20.178616934680832,
-              65.94513178226406
+              23.15651343539818,
+              65.28334052353425
             ],
             [
-              23.06406455666415,
-              56.21311305210105
+              23.293994915973506,
+              53.07623580669123
             ]
           ],
           "max_speed": 100.0,
           "reversed": true
         }
       ],
-      "code": "robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
-      "timeout": null,
+      "code": "",
+      "timeout": 1300.0,
       "group": {
         "id": 3,
         "name": "Scoring wall pin",
@@ -263,7 +246,7 @@
     {
       "type": "action",
       "name": "Action 5",
-      "code": "robot.lift.claw_open();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.matchload();\nrobot.chassis.goal_reset((23.5, 49.25));",
+      "code": "robot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
       "time": 50.0,
       "group": {
         "id": 3,
@@ -273,46 +256,7 @@
     },
     {
       "type": "motion",
-      "id": 6,
-      "g1_continuity": false,
-      "snap_to_previous": false,
-      "start_speed": 0.0,
-      "end_speed": 10.0,
-      "curves": [
-        {
-          "points": [
-            [
-              23.44146525679758,
-              57.11876888217526
-            ],
-            [
-              20.353519709713343,
-              69.2904390536543
-            ],
-            [
-              30.431930249337395,
-              69.39173516484894
-            ],
-            [
-              32.51384159650874,
-              75.86179404897219
-            ]
-          ],
-          "max_speed": 100.0,
-          "reversed": false
-        }
-      ],
-      "code": "",
-      "timeout": 1400.0,
-      "group": {
-        "id": 4,
-        "name": "grabbing/scoring 1st ground pin",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "motion",
-      "id": 7,
+      "id": 5,
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 0.0,
@@ -321,20 +265,70 @@
         {
           "points": [
             [
-              32.51384159650874,
-              75.86179404897219
+              23.293994915973506,
+              53.07623580669123
             ],
             [
-              29.813266253990204,
-              67.46908246168663
+              23.2621011969219,
+              55.9081079006146
             ],
             [
-              33.52871657513766,
-              64.4424700795329
+              23.362752293052882,
+              61.40616903397736
             ],
             [
-              37.85942175032859,
-              59.720331142453844
+              28.632714155775655,
+              63.757452040534446
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 4,
+        "name": "grabbing 1st stack",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 6",
+      "code": "robot.chassis.turn(100.0, 150.0, 1000.0).await;\nsleep(Duration::from_millis(100)).await;",
+      "time": 300.0,
+      "group": {
+        "id": 4,
+        "name": "grabbing 1st stack",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 6,
+      "g1_continuity": false,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 0.0,
+      "curves": [
+        {
+          "points": [
+            [
+              28.632714155775655,
+              63.757452040534446
+            ],
+            [
+              31.399274307017365,
+              61.050058244822395
+            ],
+            [
+              32.76409821092457,
+              59.71921501807749
+            ],
+            [
+              37.4190439019607,
+              55.23971786196016
             ]
           ],
           "max_speed": 100.0,
@@ -343,108 +337,98 @@
         {
           "points": [
             [
-              37.85942175032859,
-              59.720331142453844
+              37.4190439019607,
+              55.23971786196016
             ],
             [
-              40.11575808462112,
-              57.2600542987781
+              39.94241631829359,
+              52.78302589268459
             ],
             [
-              41.336467750032035,
-              55.918237495260854
+              40.88609450619031,
+              51.8863379525946
             ],
             [
-              45.23815700214984,
-              51.921282881910614
+              42.13609450619031,
+              50.73688553567618
             ]
           ],
-          "max_speed": 40.0,
+          "max_speed": 30.0,
           "reversed": true
         }
       ],
-      "code": "robot.lift.auto_clamp_task(2000).await;",
+      "code": "robot.lift.auto_clamp_task(2500).await;\nrobot.chassis.end_motion();",
       "timeout": null,
       "group": {
         "id": 4,
-        "name": "grabbing/scoring 1st ground pin",
-        "collapsed": false
+        "name": "grabbing 1st stack",
+        "collapsed": true
       }
     },
     {
       "type": "action",
-      "name": "Action 6",
-      "code": "robot.chassis.turn_with_conditions(100.0, 50.0, 35.0, false, 1000.0, \"none\").await;",
+      "name": "Action 7",
+      "code": "robot.lift.score_height(2, \"alliance\");\nrobot.chassis.turn_with_conditions(100.0, 45.0, 50.0, false, 1000.0, \"none\").await;",
       "time": 0.0,
       "group": {
         "id": 4,
-        "name": "grabbing/scoring 1st ground pin",
-        "collapsed": false
+        "name": "grabbing 1st stack",
+        "collapsed": true
       }
     },
     {
       "type": "motion",
-      "id": 8,
+      "id": 7,
       "g1_continuity": false,
       "snap_to_previous": true,
-      "start_speed": 10.0,
-      "end_speed": 5.0,
+      "start_speed": 20.0,
+      "end_speed": 10.0,
       "curves": [
         {
           "points": [
             [
-              45.46707610884378,
-              51.928143726625024
+              42.13609450619031,
+              50.73688553567618
             ],
             [
-              42.17854766422652,
-              48.46795294888675
+              39.89393476672189,
+              47.77062778836877
             ],
             [
-              40.70664903776566,
-              48.38261809475995
+              39.81745823515308,
+              46.207964891090484
             ],
             [
-              30.080770549374634,
-              48.35744591098455
+              31.305968502715537,
+              46.39662764194584
             ]
           ],
           "max_speed": 100.0,
           "reversed": true
         }
       ],
-      "code": "robot.lift.score_height(2, \"alliance\");",
+      "code": "robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
       "timeout": null,
       "group": {
         "id": 4,
-        "name": "grabbing/scoring 1st ground pin",
-        "collapsed": false
+        "name": "grabbing 1st stack",
+        "collapsed": true
       }
     },
     {
       "type": "action",
-      "name": "Action 7",
-      "code": "robot.lift.claw_open();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.matchload();\n//robot.chassis.goal_reset((25.0, 48.75));\n//robot.chassis.goal_reset((23.5, 49.25));\nrobot.chassis.distance_reset(&robot.dsrs.right, Wall::Bottom).await;\nrobot.chassis.distance_reset(&robot.dsrs.back, Wall::Left).await;",
-      "time": 50.0,
+      "name": "Action 8",
+      "code": "robot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
+      "time": 200.0,
       "group": {
-        "id": 5,
-        "name": "grab/score 2nd ground pin",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "breakpoint",
-      "name": "Breakpoint",
-      "enabled": true,
-      "group": {
-        "id": 5,
-        "name": "grab/score 2nd ground pin",
-        "collapsed": false
+        "id": 4,
+        "name": "grabbing 1st stack",
+        "collapsed": true
       }
     },
     {
       "type": "motion",
-      "id": 9,
+      "id": 8,
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 0.0,
@@ -453,20 +437,20 @@
         {
           "points": [
             [
-              30.080770549374634,
-              48.35744591098455
+              31.305968502715537,
+              46.39662764194584
             ],
             [
-              33.019250157584324,
-              48.36440702472201
+              37.160987645746786,
+              46.335797640220314
             ],
             [
-              38.506141495959334,
-              48.334257527335595
+              38.81998040647449,
+              44.97603052727155
             ],
             [
-              43.52751657345288,
-              43.308536709562176
+              42.198557152714436,
+              41.913742846297
             ]
           ],
           "max_speed": 100.0,
@@ -477,19 +461,91 @@
       "timeout": null,
       "group": {
         "id": 5,
-        "name": "grab/score 2nd ground pin",
-        "collapsed": false
+        "name": "grabbing 2nd stack",
+        "collapsed": true
       }
     },
     {
       "type": "action",
-      "name": "Action 8",
-      "code": "robot.chassis.turn(100.0, 45.0, 1000.0).await;",
-      "time": 800.0,
+      "name": "Action 9",
+      "code": "robot.chassis.turn(100.0, 45.0, 1000.0).await;\nsleep(Duration::from_millis(100)).await;",
+      "time": 0.0,
       "group": {
         "id": 5,
-        "name": "grab/score 2nd ground pin",
-        "collapsed": false
+        "name": "grabbing 2nd stack",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 9,
+      "g1_continuity": false,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 0.0,
+      "curves": [
+        {
+          "points": [
+            [
+              42.198557152714436,
+              41.913742846297
+            ],
+            [
+              40.4269857717096,
+              40.13175098919905
+            ],
+            [
+              39.81145432553873,
+              39.509225830062945
+            ],
+            [
+              31.953869958206283,
+              31.648906965140654
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        },
+        {
+          "points": [
+            [
+              31.953869958206283,
+              31.648906965140654
+            ],
+            [
+              29.675050520693425,
+              29.36929448157595
+            ],
+            [
+              28.691761245768955,
+              28.405831490639386
+            ],
+            [
+              27.907395686856567,
+              27.63638285015601
+            ]
+          ],
+          "max_speed": 30.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.auto_clamp_task(2500).await;\nrobot.chassis.end_motion();",
+      "timeout": null,
+      "group": {
+        "id": 5,
+        "name": "grabbing 2nd stack",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 10",
+      "code": "robot.lift.score_height(3, \"alliance\");\nrobot.chassis.turn_with_conditions(100.0, 290.0, 50.0, false, 1000.0, \"none\").await;",
+      "time": 0.0,
+      "group": {
+        "id": 5,
+        "name": "grabbing 2nd stack",
+        "collapsed": true
       }
     },
     {
@@ -503,82 +559,43 @@
         {
           "points": [
             [
-              43.52751657345288,
-              43.308536709562176
+              27.907395686856567,
+              27.63638285015601
             ],
             [
-              35.537169243544895,
-              35.24581162036375
+              26.72085712080328,
+              29.52604744086983
             ],
             [
-              31.661225134783567,
-              31.320679445137174
+              24.97151356462493,
+              32.60735564719269
             ],
             [
-              26.873273564947638,
-              26.60079968298541
+              23.93699853293794,
+              39.8966827313497
             ]
           ],
           "max_speed": 100.0,
           "reversed": true
         }
       ],
-      "code": "robot.lift.auto_clamp_task(2000).await;",
+      "code": "",
       "timeout": null,
       "group": {
         "id": 5,
-        "name": "grab/score 2nd ground pin",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "motion",
-      "id": 11,
-      "g1_continuity": true,
-      "snap_to_previous": true,
-      "start_speed": 0.0,
-      "end_speed": 0.0,
-      "curves": [
-        {
-          "points": [
-            [
-              26.873273564947638,
-              26.60079968298541
-            ],
-            [
-              18.562471187376495,
-              18.408154586851957
-            ],
-            [
-              17.512797449939402,
-              33.38739565468805
-            ],
-            [
-              21.638221343219865,
-              41.28027611054924
-            ]
-          ],
-          "max_speed": 100.0,
-          "reversed": true
-        }
-      ],
-      "code": "robot.lift.score_height(3, \"alliance\");\nrobot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
-      "timeout": null,
-      "group": {
-        "id": 5,
-        "name": "grab/score 2nd ground pin",
-        "collapsed": false
+        "name": "grabbing 2nd stack",
+        "collapsed": true
       }
     },
     {
       "type": "action",
-      "name": "Action 9",
-      "code": "robot.lift.claw_open();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.matchload();\nrobot.chassis.goal_reset((25.0, 48.75));",
+      "name": "Action 11",
+      "code": "robot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
       "time": 0.0,
       "group": {
         "id": 5,
-        "name": "grab/score 2nd ground pin",
-        "collapsed": false
+        "name": "grabbing 2nd stack",
+        "collapsed": true
       }
     }
   ]

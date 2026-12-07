@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "name": "test2",
+  "path": "autos/test2.rs",
+  "actions": [
+    {
+      "type": "start",
+      "name": "Start",
+      "x": 23.1873,
+      "y": 37.90784004397557,
+      "heading": 270.0,
+      "time": 0.0
+    },
+    {
+      "type": "motion",
+      "id": 1,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 25.0,
+      "curves": [
+        {
+          "points": [
+            [
+              23.1873,
+              37.90784004397557
+            ],
+            [
+              23.1873,
+              31.907840043953048
+            ],
+            [
+              23.177000431783124,
+              15.090584745048403
+            ],
+            [
+              27.896296710773417,
+              10.092353501598069
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null
+    },
+    {
+      "type": "motion",
+      "id": 2,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 25.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              27.896296710773417,
+              10.092353501598069
+            ],
+            [
+              24.144270851316964,
+              14.066143611038115
+            ],
+            [
+              16.855261569782332,
+              11.044172691085663
+            ],
+            [
+              10.216137216177062,
+              11.126470310587791
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": null
+    },
+    {
+      "type": "action",
+      "name": "Action 1",
+      "code": "sleep(Duration::from_millis(100)).await;",
+      "time": 0.0
+    },
+    {
+      "type": "motion",
+      "id": 3,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 25.0,
+      "curves": [
+        {
+          "points": [
+            [
+              10.216137216177062,
+              11.126470310587791
+            ],
+            [
+              16.205719951680415,
+              11.052224314476074
+            ],
+            [
+              23.860150960945447,
+              13.956225104200172
+            ],
+            [
+              27.782155819040227,
+              10.236814228067232
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null
+    },
+    {
+      "type": "motion",
+      "id": 4,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 25.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              27.782155819040227,
+              10.236814228067232
+            ],
+            [
+              23.99527131920518,
+              13.828084485235625
+            ],
+            [
+              23.471097156210025,
+              24.493559350766205
+            ],
+            [
+              23.30544353541881,
+              37.861538233754956
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": null
+    }
+  ]
+}

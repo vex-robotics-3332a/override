@@ -6,16 +6,152 @@
     {
       "type": "start",
       "name": "Start",
-      "x": 72.0,
-      "y": 72.0,
-      "heading": 0.0,
+      "x": 38.6024,
+      "y": 19.6954,
+      "heading": 200.0,
       "time": 0.0
+    },
+    {
+      "type": "motion",
+      "id": 1,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 15.0,
+      "end_speed": 21.0,
+      "curves": [
+        {
+          "points": [
+            [
+              38.6024,
+              19.6954
+            ],
+            [
+              37.058559275977906,
+              19.133487930007973
+            ],
+            [
+              29.58309299061768,
+              15.194468378269875
+            ],
+            [
+              30.73401771556746,
+              11.81027047920719
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null
+    },
+    {
+      "type": "motion",
+      "id": 2,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 21.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              30.73401771556746,
+              11.81027047920719
+            ],
+            [
+              29.0798392886226,
+              16.67424380064736
+            ],
+            [
+              21.70044605843981,
+              11.443897703416752
+            ],
+            [
+              10.281596006265238,
+              11.387756547203224
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": null
     },
     {
       "type": "action",
       "name": "Action 1",
-      "code": "robot.chassis.turn(100.0, 90.0, 1000.0).await;\nsleep(Duration::from_millis(200)).await;\nrobot.chassis.turn(100.0, 180.0, 1000.0).await;\nsleep(Duration::from_millis(200)).await;\nrobot.chassis.turn(100.0, 270.0, 1000.0).await;\nsleep(Duration::from_millis(200)).await;\nrobot.chassis.turn(100.0, 0.0, 1000.0).await;",
-      "time": 0.0
+      "code": "sleep(Duration::from_millis(150)).await;",
+      "time": 150.0
+    },
+    {
+      "type": "motion",
+      "id": 3,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 21.0,
+      "curves": [
+        {
+          "points": [
+            [
+              10.281596006265238,
+              11.387756547203224
+            ],
+            [
+              16.556049392712065,
+              11.418605106043518
+            ],
+            [
+              23.586799960235012,
+              12.059375866552756
+            ],
+            [
+              24.931473319786896,
+              7.753116235225917
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null
+    },
+    {
+      "type": "motion",
+      "id": 4,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 21.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              24.931473319786896,
+              7.753116235225917
+            ],
+            [
+              23.343354760837116,
+              12.838998833841138
+            ],
+            [
+              32.73256200260378,
+              17.03417478644438
+            ],
+            [
+              38.8289,
+              19.6156
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": null
     }
   ]
 }

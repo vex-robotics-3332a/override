@@ -1,11 +1,9 @@
 use alloc::collections::BTreeMap;
 use alloc::rc::{Rc, Weak};
 use core::cell::{Cell, RefCell};
-use core::fmt::Write as FmtWrite;
-use std::fmt::Display;
+use std::fmt::{Display, Write as FmtWrite};
 use std::fs::File;
 use std::io::Write;
-use vexide::prelude::*;
 use vexide::sync::Mutex;
 
 const TELEMETRY_LIMIT_BYTES: usize = 40 * 1024 * 1024;
@@ -51,6 +49,9 @@ impl TelemetryBudget {
 }
 
 struct TelemetryState {
+    path: String,
+    /// Header plus every row accepted since the last successful flush.
+    pending: String,
     file: Option<File>,
 }
 
@@ -79,7 +80,7 @@ fn refund(n: usize) {
 }
 
 impl TelemetryFile {
-    /// Creates (or truncates) `path` with a CSV header and registers it so `telemetry!("path", ...)` appends to it.
+    /// Remembers `path` and its CSV header. The card is not touched until [`TelemetryFile::flush_all`].
     pub fn register(path: &str, columns: &[&str]) {
         let file = Self::new_csv(path, columns);
         NAMED.with(|named| named.borrow_mut().insert(path.to_string(), file));
@@ -96,17 +97,36 @@ impl TelemetryFile {
         })
     }
 
-    /// Flushes every telemetry file. Call this when a stall is acceptable; nothing flushes on its own.
+    /// Writes every buffered file to the card and flushes it.
+    /// This is the only card access. Call it when a stall is acceptable.
     pub fn flush_all() {
         FILES.with(|files| {
             files.borrow_mut().retain(|state| {
                 let Some(state) = state.upgrade() else {
                     return false;
                 };
-                if let Some(mut state) = state.try_lock()
-                    && let Some(file) = &mut state.file
-                {
-                    file.flush().ok();
+                let Some(mut state) = state.try_lock() else {
+                    return true;
+                };
+                if state.pending.is_empty() {
+                    return true;
+                }
+
+                if state.file.is_none() {
+                    let path = state.path.clone();
+                    state.file = File::create(path).ok();
+                }
+                let pending = core::mem::take(&mut state.pending);
+                let written = state
+                    .file
+                    .as_mut()
+                    .is_some_and(|file| file.write_all(pending.as_bytes()).is_ok());
+                if written {
+                    if let Some(file) = state.file.as_mut() {
+                        file.flush().ok();
+                    }
+                } else {
+                    state.pending = pending;
                 }
                 true
             });
@@ -121,77 +141,54 @@ impl TelemetryFile {
     }
 
     pub fn new(path: String, header: Vec<String>) -> Self {
-        let file = if telemetry_enabled() {
-            let mut file = File::create(path).ok();
-
-            if let Some(file) = &mut file {
-                let mut line = String::new();
-                for (i, col) in header.iter().enumerate() {
-                    if i > 0 {
-                        line.push(',');
-                    }
-                    line.push_str(col);
+        let mut pending = String::new();
+        if telemetry_enabled() && !header.is_empty() {
+            for (i, col) in header.iter().enumerate() {
+                if i > 0 {
+                    pending.push(',');
                 }
-                line.push('\n');
-
-                if account(line.len()) && file.write_all(line.as_bytes()).is_err() {
-                    refund(line.len());
-                }
-                file.flush().ok();
+                pending.push_str(col);
             }
+            pending.push('\n');
+            if !account(pending.len()) {
+                pending.clear();
+            }
+        }
 
-            file
-        } else {
-            None
-        };
-
-        let state = Rc::new(Mutex::new(TelemetryState { file }));
+        let state = Rc::new(Mutex::new(TelemetryState {
+            path,
+            pending,
+            file: None,
+        }));
         FILES.with(|files| files.borrow_mut().push(Rc::downgrade(&state)));
 
         Self { state }
     }
 
-    /// Schedules a write on a background task and returns immediately.
-    /// The row reaches the card when [`TelemetryFile::flush_all`] is called.
-    pub fn write<T: Display + Send + 'static>(&self, contents: Vec<T>) {
+    /// Appends one CSV row to the in-memory buffer. Nothing is written to the card.
+    pub fn write<T: Display>(&self, contents: Vec<T>) {
         if !telemetry_enabled() {
             return;
         }
 
-        let state = Rc::clone(&self.state);
-
-        spawn(async move {
-            if !telemetry_enabled() {
-                return;
+        let mut line = String::new();
+        for (i, data) in contents.iter().enumerate() {
+            if i > 0 {
+                line.push(',');
             }
+            FmtWrite::write_fmt(&mut line, format_args!("{}", data)).ok();
+        }
+        line.push('\n');
 
-            let mut line = String::new();
-            for (i, data) in contents.iter().enumerate() {
-                if i > 0 {
-                    line.push(',');
-                }
-                write!(line, "{}", data).ok();
-            }
-            line.push('\n');
+        if !account(line.len()) {
+            return;
+        }
 
-            if !account(line.len()) {
-                return;
-            }
-
-            let Some(mut state) = state.try_lock() else {
-                refund(line.len());
-                return;
-            };
-            let Some(file) = &mut state.file else {
-                refund(line.len());
-                return;
-            };
-
-            if file.write_all(line.as_bytes()).is_err() {
-                refund(line.len());
-            }
-        })
-        .detach();
+        let Some(mut state) = self.state.try_lock() else {
+            refund(line.len());
+            return;
+        };
+        state.pending.push_str(&line);
     }
 }
 

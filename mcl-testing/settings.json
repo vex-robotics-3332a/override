@@ -1,0 +1,67 @@
+{
+  "base_noise_mm": 0.0,
+  "body_length": 15.5,
+  "body_width": 13.5,
+  "close_clean_angle_deg": 25.0,
+  "close_flicker_width_deg": 20.5,
+  "close_range_mm": 1500.0,
+  "distance_offsets": {
+    "back": -0.25,
+    "front": -0.25,
+    "left": 0.5,
+    "right": 0.4
+  },
+  "far_clean_angle_deg": 0.0,
+  "far_outer_angle_deg": 5.0,
+  "field": "match",
+  "field_opacity": 0.800000011920929,
+  "flicker_invalid_probability": 0.5,
+  "flicker_noise_mm": 0.0,
+  "gaussian_factor": 1.0,
+  "gaussian_floor": 0.01,
+  "gaussian_stdev": 2.5,
+  "image_offset_x": 0.0,
+  "image_offset_y": 0.0,
+  "image_opacity": 0.8500000238418579,
+  "image_rotation": 0.0,
+  "image_width": 15.5,
+  "kidnap": true,
+  "linear_speed": 40.0,
+  "max_range_mm": 2500.0,
+  "mounts": {
+    "back": {
+      "heading": 180.0,
+      "x": -3.436,
+      "y": -4.263
+    },
+    "front": {
+      "heading": 0.0,
+      "x": 1.63,
+      "y": 4.5555
+    },
+    "left": {
+      "heading": 90.0,
+      "x": -0.25,
+      "y": 5.567
+    },
+    "right": {
+      "heading": 270.0,
+      "x": -0.25,
+      "y": -5.567
+    }
+  },
+  "robot_image": "",
+  "sensor_period_ms": 33.0,
+  "show_mcl": true,
+  "show_odom": true,
+  "start_pose": {
+    "heading": 0.0,
+    "x": 11.76,
+    "y": 46.34
+  },
+  "tracking_forward": 2.0,
+  "turn_speed_deg": 90.0,
+  "wall_lower": 60.0,
+  "wall_upper": 150.0,
+  "xy_noise": 0.1
+}

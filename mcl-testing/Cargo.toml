@@ -7,3 +7,5 @@ edition = "2021"
 macroquad = "0.4"
 rand = { version = "0.9", features = ["small_rng"] }
 rand_distr = "0.5"
+serde_json = "1"
+libc = "0.2"
