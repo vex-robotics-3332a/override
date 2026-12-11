@@ -27,14 +27,13 @@ impl Robot {
             let controller_state = self.controller.state().unwrap_or_default();
             if controller_state.button_down.is_now_pressed() {
                 let routine = self.auto_selector.selected();
-                let name = routine.name;
                 let run = routine.run;
-                println!("Autonomous: {}", name);
+                // println!("Autonomous: {}", routine.name);
                 run(self).await;
             }
             self.chassis.op_control_tick(&controller_state);
             self.binding(&controller_state);
-            self.auto_selector.tick(&mut self.controller, &controller_state).await;
+            self.auto_selector.tick(&controller_state);
             self.toggle.alliance = self.auto_selector.alliance();
             sleep(SLEEP_INTERVAL).await;
         }
@@ -43,7 +42,8 @@ impl Robot {
     pub async fn auto_select_loop(&mut self) {
         loop {
             let controller_state = self.controller.state().unwrap_or_default();
-            self.auto_selector.tick(&mut self.controller, &controller_state).await;
+            self.auto_selector.tick(&controller_state);
+            self.auto_selector.draw(&mut self.controller);
             self.toggle.alliance = self.auto_selector.alliance();
             sleep(SLEEP_INTERVAL).await;
         }
@@ -57,13 +57,9 @@ impl Robot {
             //cascade lift
             if controller_state.button_l1.is_pressed() {
                 self.lift.cascade_extend();
-            }
-
-            if controller_state.button_l2.is_pressed() {
+            } else if controller_state.button_l2.is_pressed() {
                 self.lift.cascade_retract();
-            }
-
-            if !controller_state.button_l1.is_pressed() && !controller_state.button_l2.is_pressed() {
+            } else {
                 self.lift.cascade_stop();
             }
 
@@ -111,7 +107,8 @@ impl Robot {
         if controller_state.button_r1.is_pressed() {
             self.toggle.auto_toggle();
         }
-        else {
+        
+        if controller_state.button_r1.is_now_released() {
             self.toggle.off();
         }
 
@@ -120,7 +117,7 @@ impl Robot {
         }
 
         if controller_state.button_x.is_now_pressed() {
-            self.lift.starting_pos();
+            self.toggle.toggle_pull();
         }
     }
 }
@@ -132,7 +129,7 @@ impl Compete for Robot {
 
     async fn autonomous(&mut self) {
         let routine = self.auto_selector.selected();
-        println!("Autonomous: {}", routine.name);
+        // println!("Autonomous: {}", routine.name);
         (routine.run)(self).await;
     }
     async fn driver(&mut self) {

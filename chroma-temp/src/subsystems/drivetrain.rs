@@ -196,9 +196,9 @@ impl Drivetrain {
 
     pub async fn run_vel_ticking(dt: Rc<Mutex<Drivetrain>>) {
         loop {
-            let mut vel_dt = dt.try_lock().expect("Dt locked while ticking vel!");
-            vel_dt.tick_vel();
-            drop(vel_dt);
+            if let Some(mut vel_dt) = dt.try_lock() {
+                vel_dt.tick_vel();
+            }
             sleep(SLEEP_INTERVAL).await;
         }
     }

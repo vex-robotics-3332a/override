@@ -143,9 +143,8 @@ impl AutoSelector {
         }
     }
 
-    /// Left/right arrows cycle the selection, up swaps alliance; the controller screen is redrawn whenever either changes.
-    /// Sends at most one screen write per tick, spaced by `WRITE_INTERVAL`.
-    pub async fn tick(&mut self, controller: &mut Controller, state: &ControllerState) {
+    /// Left/right arrows cycle the selection, up swaps alliance.
+    pub fn tick(&mut self, state: &ControllerState) {
         if state.button_left.is_now_pressed() {
             self.prev();
         }
@@ -155,7 +154,11 @@ impl AutoSelector {
         if state.button_up.is_now_pressed() {
             self.toggle_alliance();
         }
+    }
 
+    /// Draws at most one changed line. Call this only while disabled: `vexControllerTextSet` blocks
+    /// the CPU until the controller answers, and a slow link holds that for a few seconds.
+    pub fn draw(&mut self, controller: &mut Controller) {
         if self.screen_cleared && !self.auto_dirty && !self.alliance_dirty {
             return;
         }
@@ -164,22 +167,59 @@ impl AutoSelector {
         }
         self.last_write = Some(Instant::now());
 
-        // Writes fail while the controller is disconnected; leave the flags set so a later tick retries.
-        // try_set_text is avoided because vexide 0.8 passes its column to the SDK without the -1 offset.
-        if !self.screen_cleared {
-            self.screen_cleared = controller.clear_screen().await.is_ok();
+        let wrote = if !self.screen_cleared {
+            controller.try_clear_screen().is_ok()
         } else if self.auto_dirty {
             let line = Self::padded(format!("Auto: {}", self.selected().name));
-            self.auto_dirty = controller.set_text(line, 1, 1).await.is_err();
+            controller.try_set_text(line, 1, 1).is_ok()
         } else if self.alliance_dirty {
             let line = Self::padded(format!("Alliance: {}", self.alliance));
-            self.alliance_dirty = controller.set_text(line, 2, 1).await.is_err();
+            controller.try_set_text(line, 2, 1).is_ok()
+        } else {
+            false
+        };
+
+        if !wrote {
+            return;
+        }
+        if !self.screen_cleared {
+            self.screen_cleared = true;
+        } else if self.auto_dirty {
+            self.auto_dirty = false;
+        } else {
+            self.alliance_dirty = false;
         }
     }
 
-    /// Padded to the full line width so a shorter string overwrites a longer one.
+    /// Padded so a shorter string overwrites a longer one.
+    /// `try_set_text` addresses the cell it is given, so column 1 is the second cell and the line is one shorter than the display.
     fn padded(mut line: String) -> String {
-        line.truncate(Controller::MAX_COLUMNS);
-        format!("{line:<width$}", width = Controller::MAX_COLUMNS)
+        let width = Controller::MAX_COLUMNS - 1;
+        line.truncate(width);
+        format!("{line:<width$}", width = width)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vexide::controller::ControllerId;
+
+    #[test]
+    fn tick_returns_when_the_screen_write_is_rejected() {
+        let mut selector = AutoSelector::new(AUTOS);
+        let mut controller = unsafe { Controller::new(ControllerId::Primary) };
+        let state = ControllerState::default();
+
+        let start = Instant::now();
+        for _ in 0..200 {
+            selector.tick(&state);
+            selector.draw(&mut controller);
+        }
+
+        assert!(start.elapsed() < Duration::from_millis(500));
+        assert!(!selector.screen_cleared);
+        assert!(selector.auto_dirty);
+        assert!(selector.alliance_dirty);
     }
 }

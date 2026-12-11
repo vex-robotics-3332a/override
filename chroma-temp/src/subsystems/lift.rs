@@ -150,7 +150,7 @@ impl Lift {
             2 => 1550.0,
             3 => 2190.0,
             4 => 2780.0,
-            5 => 3324.0,
+            5 => 3424.0,
             _ => unreachable!(),
         };
         self.cascade_to_height(desired_height);
@@ -219,7 +219,7 @@ impl Lift {
             match select(pin!(routine), pin!(sleep(timeout))).await {
                 Either::Left(_) => {}
                 Either::Right(_) => {
-                    println!("Macro timed out");
+                    // println!("Macro timed out");
                     lift.cascade_stop();
                 }
             }

@@ -1,6 +1,6 @@
 // yes i'm finally doing this
 
-use std::{array, unreachable, cmp::min};
+use std::{array, cmp::min};
 
 use rand::SeedableRng;
 use rand::distr::Distribution;
@@ -136,18 +136,16 @@ impl Particle {
         let sensor_heading = sensor.get_global_heading();
 
         let x_dist = match sensor_heading.cos {
-            x if x == 0.0 => f64::INFINITY,
+            x if x == 0.0 || !x.is_finite() => f64::INFINITY,
             x if x > 0.0 => (FIELD_WIDTH - sensor_position.0) / sensor_heading.cos,
-            x if x < 0.0 => -sensor_position.0 / sensor_heading.cos,
-            _ => unreachable!()
+            x => -sensor_position.0 / x,
         };
         let x_dist = if x_dist > 0.0 { x_dist } else { f64::INFINITY };
 
         let y_dist = match sensor_heading.sin {
-            x if x == 0.0 => f64::INFINITY,
+            x if x == 0.0 || !x.is_finite() => f64::INFINITY,
             x if x > 0.0 => (FIELD_HEIGHT - sensor_position.1) / sensor_heading.sin,
-            x if x < 0.0 => -sensor_position.1 / sensor_heading.sin,
-            _ => unreachable!()
+            x => -sensor_position.1 / x,
         };
         let y_dist = if y_dist > 0.0 { y_dist } else { f64::INFINITY };
 
@@ -221,7 +219,10 @@ impl<const PARTICLE_AMOUNT: usize> MCL<PARTICLE_AMOUNT> {
         let mut cumu = self.particles[0].weight;
         let total = self.particles.iter().fold(0.0, |weight_sum, p| p.weight + weight_sum);
         let stride = total / PARTICLE_AMOUNT as f64;
-        let offset = Uniform::new(0.0, stride).unwrap().sample(&mut self.rng); 
+        let Ok(offset_distribution) = Uniform::new(0.0, stride) else {
+            return;
+        };
+        let offset = offset_distribution.sample(&mut self.rng); 
         let mut new_particles = [Particle::default(); PARTICLE_AMOUNT];
         
         let mut index: usize = 0;

@@ -10,10 +10,11 @@ use vexide::task::Task;
 use vexide::{math::Angle, prelude::*, smart::motor::BrakeMode, sync::Mutex};
 
 pub struct Toggle {
-    pub motor: Motor,
+    pub motor: Rc<Mutex<Motor>>,
     pub sensor: OpticalSensor,
     //is this scuffed? yes
     //can I be bothered to make an enum instead? no
+    pub pull_toggle: bool,
     pub alliance: &'static str,
     pub on: bool,
 }
@@ -22,7 +23,7 @@ impl Toggle {
     pub fn new(motor: Motor, mut sensor: OpticalSensor, alliance: &'static str) -> Self {
         sensor.set_led_brightness(1.0).ok();
         sensor.set_integration_time(Duration::from_millis(5)).ok();
-        Self { motor, sensor, alliance, on: false }
+        Self { motor: Rc::new(Mutex::new(motor)), sensor, pull_toggle: false, alliance, on: false }
     }
 
     pub fn get_color(&self) -> &str {
@@ -41,13 +42,42 @@ impl Toggle {
     }
 
     pub fn on(&mut self) {
-        self.motor.set_voltage(-12.0).ok();
+        self.motor.try_lock().expect("Toggle motor locked during on").set_voltage(-12.0).ok();
         self.on = true;
     }
 
     pub fn off(&mut self) {
-        self.motor.set_voltage(0.0).ok();
+        self.motor.try_lock().expect("Toggle motor locked during off").brake(BrakeMode::Coast).ok();
         self.on = false;
+    }
+
+    pub fn deploy_pull_toggle(&self) {
+        let motor = Rc::clone(&self.motor);
+        spawn(async move {
+            motor.try_lock().expect("Toggle motor locked during pull").set_voltage(12.0).ok();
+            sleep(Duration::from_millis(250)).await;
+            motor.try_lock().expect("Toggle motor locked during pull").set_voltage(2.0).ok();
+        }).detach();
+    }
+
+    pub fn retract_pull_toggle(&self) {
+        let motor = Rc::clone(&self.motor);
+        spawn(async move {
+            motor.try_lock().expect("Toggle motor locked during pull").set_voltage(-12.0).ok();
+            sleep(Duration::from_millis(200)).await;
+            motor.try_lock().expect("Toggle motor locked during pull").brake(BrakeMode::Coast).ok();
+        }).detach();
+    }
+
+    pub fn toggle_pull(&mut self) {
+        if self.pull_toggle {
+            self.retract_pull_toggle();
+            self.pull_toggle = false;
+        }
+        else {
+            self.deploy_pull_toggle();
+            self.pull_toggle = true;
+        }
     }
 
     pub fn toggle(&mut self) {

@@ -39,7 +39,102 @@ pub async fn run(robot: &mut Robot) {
 	robot.chassis.drive_along(&mut motion3).await;
 
 	// Action 2
+	robot.lift.cascade_to_height(4000.0);
 	robot.toggle.auto_toggle_loop(Duration::from_millis(700)).await;
+
+	// Motion 4
+	let mut motion4 = MotionProfile::new("test3/motion4.json");
+	robot.chassis.drive_along(&mut motion4).await;
+
+	// Action 3
+	robot.chassis.drive_raw_v(-6.0, -6.0, Duration::from_millis(300)).await;
+	robot.lift.cascade_to_height(3000.0);
+	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(250)).await;
+	robot.lift.claw_open();
+
+	// Motion 5
+	let mut motion5 = MotionProfile::new("test3/motion5.json");
+	robot.chassis.drive_along(&mut motion5).await;
+
+	// Motion 6
+	let mut motion6 = MotionProfile::new("test3/motion6.json");
+	join(robot.chassis.drive_along(&mut motion6), async {
+		robot.lift.cascade_to_height(-50.0);
+	}).await;
+
+	// Action 4
+	robot.chassis.drive_raw_v(-10.0, -6.0, Duration::from_millis(200)).await;
+	robot.lift.claw_close();
+
+	// Breakpoint (off)
+
+	// Motion 7
+	let mut motion7 = MotionProfile::new("test3/motion7.json");
+	join(robot.chassis.drive_along(&mut motion7), async {
+		sleep(Duration::from_millis(150)).await;
+		robot.lift.score_height(0, "midfield");
+	}).await;
+
+	// Motion 8
+	let mut motion8 = MotionProfile::new("test3/motion8.json");
+	join(robot.chassis.drive_along(&mut motion8), async {
+		robot.chassis.end_motion_when(|| robot.lift.at_neutral_goal(), true).await;
+	}).await;
+
+	// Action 5
+	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(50)).await;
+	robot.lift.drop();
+	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;
+	robot.lift.claw_open();
+
+	// Motion 9
+	let mut motion9 = MotionProfile::new("test3/motion9.json");
+	robot.chassis.drive_along(&mut motion9).await;
+
+	// Motion 10
+	let mut motion10 = MotionProfile::new("test3/motion10.json");
+	join(robot.chassis.drive_along(&mut motion10), async {
+		robot.lift.matchload();
+		robot.lift.auto_clamp_task(2000).await;
+		robot.chassis.end_motion();
+	}).await;
+
+	// Motion 11
+	let mut motion11 = MotionProfile::new("test3/motion11.json");
+	join(robot.chassis.drive_along(&mut motion11), async {
+		robot.lift.score_height(1, "midfield");
+		sleep(Duration::from_millis(500)).await;
+		robot.chassis.end_motion_when(|| robot.lift.at_neutral_goal(), true).await;
+	}).await;
+
+	// Action 6
+	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;
+	sleep(Duration::from_millis(200)).await;
+	robot.lift.drop();
+	robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;
+	robot.lift.claw_open();
+
+	// Motion 12
+	let mut motion12 = MotionProfile::new("test3/motion12.json");
+	robot.chassis.drive_along(&mut motion12).await;
+
+	// Motion 13
+	let mut motion13 = MotionProfile::new("test3/motion13.json");
+	join(robot.chassis.drive_along(&mut motion13), async {
+		robot.lift.matchload();
+		robot.lift.auto_clamp_task(2000).await;
+		robot.chassis.end_motion();
+	}).await;
+
+	// Motion 14
+	let mut motion14 = MotionProfile::new("test3/motion14.json");
+	join(robot.chassis.drive_along(&mut motion14), async {
+		robot.lift.score_height(2, "midfield");
+	}).await;
+
+	// Motion 15
+	let mut motion15 = MotionProfile::new("test3/motion15.json");
+	robot.chassis.drive_along(&mut motion15).await;
 
 	TelemetryFile::flush_all();
 }

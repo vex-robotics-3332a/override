@@ -47,7 +47,7 @@
       "group": {
         "id": 1,
         "name": "2nd wall pin",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -69,12 +69,12 @@
               17.67566057621544
             ],
             [
-              35.09010540047832,
-              16.458547731887354
+              34.65760412241888,
+              15.997233818877001
             ],
             [
-              38.901226560976134,
-              12.582986888593354
+              38.35352603347774,
+              12.537256438389107
             ]
           ],
           "max_speed": 100.0,
@@ -83,23 +83,23 @@
         {
           "points": [
             [
-              38.901226560976134,
-              12.582986888593354
+              38.35352603347774,
+              12.537256438389107
             ],
             [
-              39.68026163350238,
-              11.790779636320886
+              39.50423947714471,
+              11.46000356824652
             ],
             [
-              40.90335714109091,
-              10.609082056498181
+              40.84341728875008,
+              10.42361841946692
             ],
             [
-              43.29139773824711,
-              5.115734794863528
+              42.2849332786446,
+              4.869492436378749
             ]
           ],
-          "max_speed": 100.0,
+          "max_speed": 50.0,
           "reversed": true
         }
       ],
@@ -108,7 +108,7 @@
       "group": {
         "id": 1,
         "name": "2nd wall pin",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -119,7 +119,7 @@
       "group": {
         "id": 2,
         "name": "toggle",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -159,16 +159,16 @@
               12.892528120030391
             ],
             [
-              62.00887184825562,
-              13.48127948931122
+              62.7718254847678,
+              13.78938841627658
             ],
             [
-              69.97466252923773,
-              12.797216212869102
+              69.15373621440553,
+              9.796935382802587
             ],
             [
-              70.04227789179166,
-              3.391855158467706
+              69.00407095048928,
+              4.738101129053064
             ]
           ],
           "max_speed": 100.0,
@@ -180,19 +180,582 @@
       "group": {
         "id": 2,
         "name": "toggle",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
       "type": "action",
       "name": "Action 2",
-      "code": "robot.toggle.auto_toggle_loop(Duration::from_millis(700)).await;",
-      "time": 0.0,
+      "code": "robot.lift.cascade_to_height(4000.0);\nrobot.toggle.auto_toggle_loop(Duration::from_millis(700)).await;",
+      "time": 500.0,
       "group": {
         "id": 2,
         "name": "toggle",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 4,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 0.0,
+      "curves": [
+        {
+          "points": [
+            [
+              69.00407095048928,
+              4.738101129053064
+            ],
+            [
+              68.71734709315503,
+              15.849252961800367
+            ],
+            [
+              59.83666491461598,
+              17.089169231032827
+            ],
+            [
+              53.80307617699187,
+              19.71292136542675
+            ]
+          ],
+          "max_speed": 60.0,
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 3,
+        "name": "grabbing starting pin mid",
         "collapsed": false
       }
+    },
+    {
+      "type": "action",
+      "name": "Action 3",
+      "code": "robot.chassis.drive_raw_v(-6.0, -6.0, Duration::from_millis(300)).await;\nrobot.lift.cascade_to_height(3000.0);\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(250)).await;\nrobot.lift.claw_open();",
+      "time": 600.0,
+      "group": {
+        "id": 3,
+        "name": "grabbing starting pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 5,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              53.80307617699187,
+              19.71292136542675
+            ],
+            [
+              59.86006749790283,
+              17.078992438990916
+            ],
+            [
+              66.41283241115795,
+              9.302907538572214
+            ],
+            [
+              73.57099363675644,
+              8.507981044953596
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 3,
+        "name": "grabbing starting pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 6,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 35.0,
+      "curves": [
+        {
+          "points": [
+            [
+              73.57099363675644,
+              8.507981044953596
+            ],
+            [
+              70.39280782858393,
+              8.860924213029248
+            ],
+            [
+              52.16767371601209,
+              9.630664652567958
+            ],
+            [
+              39.409176737160124,
+              10.277567975830806
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        },
+        {
+          "points": [
+            [
+              39.409176737160124,
+              10.277567975830806
+            ],
+            [
+              28.421219641058123,
+              10.834698331633701
+            ],
+            [
+              23.27401723942599,
+              11.671289940334134
+            ],
+            [
+              10.534822125373989,
+              11.685312465770352
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.cascade_to_height(-50.0);",
+      "timeout": null,
+      "group": {
+        "id": 3,
+        "name": "grabbing starting pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 4",
+      "code": "robot.chassis.drive_raw_v(-10.0, -6.0, Duration::from_millis(200)).await;\nrobot.lift.claw_close();",
+      "time": 0.0,
+      "group": {
+        "id": 3,
+        "name": "grabbing starting pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "breakpoint",
+      "name": "Breakpoint",
+      "enabled": false
+    },
+    {
+      "type": "motion",
+      "id": 7,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 30.0,
+      "curves": [
+        {
+          "points": [
+            [
+              10.534822125373989,
+              11.685312465770352
+            ],
+            [
+              15.204385865569016,
+              11.680172496114755
+            ],
+            [
+              38.20260574018127,
+              33.40407854984893
+            ],
+            [
+              32.466841615886736,
+              37.270041999942535
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "sleep(Duration::from_millis(150)).await;\nrobot.lift.score_height(0, \"midfield\");",
+      "timeout": null,
+      "group": {
+        "id": 4,
+        "name": "scoring starting pin mid",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 8,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 30.0,
+      "end_speed": 25.0,
+      "curves": [
+        {
+          "points": [
+            [
+              32.466841615886736,
+              37.270041999942535
+            ],
+            [
+              37.86259552414359,
+              33.63324889914773
+            ],
+            [
+              60.456699701527135,
+              46.870551857226616
+            ],
+            [
+              66.6661256945481,
+              61.911292331516506
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.chassis.end_motion_when(|| robot.lift.at_neutral_goal(), true).await;",
+      "timeout": null,
+      "group": {
+        "id": 4,
+        "name": "scoring starting pin mid",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 5",
+      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(50)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.claw_open();",
+      "time": 300.0,
+      "group": {
+        "id": 4,
+        "name": "scoring starting pin mid",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 9,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 10.0,
+      "curves": [
+        {
+          "points": [
+            [
+              66.6661256945481,
+              61.911292331516506
+            ],
+            [
+              61.07811103917778,
+              48.37576130297725
+            ],
+            [
+              74.40120953861566,
+              49.53130657722741
+            ],
+            [
+              78.68206315191802,
+              59.29234789514821
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        },
+        {
+          "points": [
+            [
+              78.68206315191802,
+              59.29234789514821
+            ],
+            [
+              84.27702345977211,
+              72.04976584734986
+            ],
+            [
+              101.40551729557355,
+              69.5103108117321
+            ],
+            [
+              113.526178884091,
+              69.69999186854953
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 5,
+        "name": "scoring first pin mid",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 10,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 0.0,
+      "end_speed": 10.0,
+      "curves": [
+        {
+          "points": [
+            [
+              113.526178884091,
+              69.69999186854953
+            ],
+            [
+              106.54188724232733,
+              69.59069190913263
+            ],
+            [
+              100.6001088170694,
+              80.46176322518869
+            ],
+            [
+              97.06556424613007,
+              86.73848183260166
+            ]
+          ],
+          "max_speed": 30.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.matchload();\nrobot.lift.auto_clamp_task(2000).await;\nrobot.chassis.end_motion();\n",
+      "timeout": null,
+      "group": {
+        "id": 5,
+        "name": "scoring first pin mid",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 11,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 30.0,
+      "curves": [
+        {
+          "points": [
+            [
+              97.06556424613007,
+              86.73848183260166
+            ],
+            [
+              93.01735561839256,
+              93.92737587833638
+            ],
+            [
+              80.29301613992553,
+              91.08012837934812
+            ],
+            [
+              73.46254835154176,
+              76.85862747853865
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.score_height(1, \"midfield\");\nsleep(Duration::from_millis(500)).await;\nrobot.chassis.end_motion_when(|| robot.lift.at_neutral_goal(), true).await;",
+      "timeout": null,
+      "group": {
+        "id": 5,
+        "name": "scoring first pin mid",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 6",
+      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nsleep(Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.claw_open();",
+      "time": 600.0,
+      "group": {
+        "id": 5,
+        "name": "scoring first pin mid",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 12,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              73.46254835154176,
+              76.85862747853865
+            ],
+            [
+              77.57739069597774,
+              85.42601055113084
+            ],
+            [
+              92.04364749364024,
+              99.27849084805833
+            ],
+            [
+              95.9766033238289,
+              95.64318403703697
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null
+    },
+    {
+      "type": "motion",
+      "id": 13,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 0.0,
+      "curves": [
+        {
+          "points": [
+            [
+              95.9766033238289,
+              95.64318403703697
+            ],
+            [
+              91.57051182116525,
+              99.71581926133037
+            ],
+            [
+              101.57905349511769,
+              106.75359122809604
+            ],
+            [
+              104.8865578815273,
+              109.01071900695288
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        },
+        {
+          "points": [
+            [
+              104.8865578815273,
+              109.01071900695288
+            ],
+            [
+              108.04058897090603,
+              111.16311258093172
+            ],
+            [
+              109.28166244517588,
+              111.91312466677195
+            ],
+            [
+              110.6463716596774,
+              112.79964279366018
+            ]
+          ],
+          "max_speed": 30.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.matchload();\nrobot.lift.auto_clamp_task(2000).await;\nrobot.chassis.end_motion();",
+      "timeout": null
+    },
+    {
+      "type": "motion",
+      "id": 14,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 30.0,
+      "curves": [
+        {
+          "points": [
+            [
+              110.6463716596774,
+              112.79964279366018
+            ],
+            [
+              106.24385942851696,
+              109.93976110216263
+            ],
+            [
+              76.82608132182385,
+              94.15427586818072
+            ],
+            [
+              82.26793806646526,
+              88.83610271903322
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "robot.lift.score_height(2, \"midfield\");",
+      "timeout": null
+    },
+    {
+      "type": "motion",
+      "id": 15,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 30.0,
+      "end_speed": 25.0,
+      "curves": [
+        {
+          "points": [
+            [
+              82.26793806646526,
+              88.83610271903322
+            ],
+            [
+              79.84431291134084,
+              91.2046432426832
+            ],
+            [
+              74.62274015402419,
+              87.09102587322673
+            ],
+            [
+              72.44632392081084,
+              77.99164910750967
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": 1200.0
     }
   ]
 }

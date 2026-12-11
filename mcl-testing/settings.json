@@ -53,11 +53,11 @@
   "robot_image": "",
   "sensor_period_ms": 33.0,
   "show_mcl": true,
-  "show_odom": true,
+  "show_odom": false,
   "start_pose": {
-    "heading": 0.0,
-    "x": 11.76,
-    "y": 46.34
+    "heading": 203.0,
+    "x": 38.83,
+    "y": 19.62
   },
   "tracking_forward": 2.0,
   "turn_speed_deg": 90.0,

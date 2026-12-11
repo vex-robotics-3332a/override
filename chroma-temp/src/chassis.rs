@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use crate::motion_control::pid::PIDController;
 use crate::{SLEEP_INTERVAL, localization::localization::Localization, subsystems::drivetrain::Drivetrain, telemetry};
 use crate::localization::dsr::{Dsr, GoalReset, Wall};
+use crate::localization::imu::Imu;
 use crate::helpers::Pose;
 use crate::telemetry::*;
 use crate::configs::ChassisConfig;
@@ -17,6 +18,7 @@ pub struct Chassis {
     pub drivetrain: Rc<Mutex<Drivetrain>>,
     pub localization: Rc<Mutex<Localization>>,
     pub pose: Rc<Mutex<Pose>>,
+    pub imu: Rc<Mutex<Imu>>,
     pub goal_reset: GoalReset,
     pub turn_pid: PIDController,
     pub config: ChassisConfig,
@@ -28,10 +30,12 @@ pub struct Chassis {
 impl Chassis {
     pub fn new(drivetrain: Rc<Mutex<Drivetrain>>, localization: Localization,  config: ChassisConfig, goal_reset: GoalReset, turn_pid: PIDController,) -> Self {
         let pose = Rc::clone(&localization.pose);
+        let imu = Rc::clone(&localization.imu);
         Self {
             drivetrain,
             localization: Rc::new(Mutex::new(localization)),
             pose,
+            imu,
             goal_reset,
             turn_pid,
             config,
@@ -43,6 +47,15 @@ impl Chassis {
     pub fn get_heading(&self) -> Angle {
         let pose = self.pose.try_lock().expect("gimme heading");
         pose.heading
+    }
+
+    /// Heading straight from the IMU in pose convention (CCW+), so it is not up to one localization tick old.
+    /// Falls back to the pose heading if the IMU read fails.
+    pub fn imu_heading(&self) -> Angle {
+        self.imu
+            .try_lock()
+            .and_then(|imu| imu.heading().ok())
+            .map_or_else(|| self.get_heading(), |heading| -heading)
     }
 
     /// Ends the running `drive_along` on its next tick.
@@ -83,7 +96,9 @@ impl Chassis {
             let calibrate = imu.calibrate();
             match select(pin!(calibrate), pin!(sleep(Duration::from_secs(5)))).await {
                 Either::Left((Ok(()), _)) => {}
-                _ => println!("Calibration failed!"),
+                _ => {
+                    // println!("Calibration failed!");
+                }
             }
         }
 
@@ -98,8 +113,11 @@ impl Chassis {
         spawn(async move {
             loop {
                 let loc_tick_loop = Instant::now() + Duration::from_millis(10);
-                localization.try_lock().expect("Localization locked while running tick").run_tick();
-                sleep_until(loc_tick_loop).await;
+                if let Some(mut localization) = localization.try_lock() {
+                    localization.run_tick();
+                }
+                // A deadline that already passed resolves without yielding, so a tick over 10 ms would loop forever and starve every other task.
+                sleep_until(loc_tick_loop.max(Instant::now() + Duration::from_millis(1))).await;
             }
         }).detach();
     }
@@ -212,7 +230,7 @@ impl Chassis {
         let linear_power = left_stick.y() * 12.0;
         let angular_power = right_stick.x() * 12.0;
 
-        let mut dt = self.drivetrain.try_lock().expect("Dt locked in op control tick");
+        let Some(mut dt) = self.drivetrain.try_lock() else { return };
         dt.left_side.spin_v(linear_power + angular_power);
         dt.right_side.spin_v(linear_power - angular_power);
     }

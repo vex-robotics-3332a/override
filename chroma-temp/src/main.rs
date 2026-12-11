@@ -189,12 +189,12 @@ async fn main(peripherals: Peripherals) {
     let toggle = Toggle::new(Motor::new(peripherals.port_5, Gearset::Green, Direction::Forward), OpticalSensor::new(peripherals.port_6), "Red");
 
     let mut auto_selector = AutoSelector::new(AUTOS);
-    auto_selector.select("Skills");
+    auto_selector.select("Test3");
 
     let mut robot = Robot::new(chassis, controller, lift, dsrs, auto_selector, toggle);
     
     /* Task Spawning */
-    println!("hiii!");
+    // println!("hiii!");
     TelemetryFile::register("mcl_performance.txt", &["time"]);
     TelemetryFile::register("heading.txt", &["time", "heading"]);
     robot.lift.reset_encoder();
