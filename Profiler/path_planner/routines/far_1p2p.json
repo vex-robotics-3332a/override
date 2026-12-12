@@ -6,7 +6,7 @@
     {
       "type": "start",
       "name": "Start",
-      "x": 46.34157987387043,
+      "x": 46.3416,
       "y": 11.7551,
       "heading": 90.0,
       "time": 0.0
@@ -22,12 +22,12 @@
         {
           "points": [
             [
-              46.34157987387043,
+              46.3416,
               11.7551
             ],
             [
-              46.34157987387043,
-              13.695213654545453
+              46.3416,
+              13.695213654649844
             ],
             [
               46.335888207098506,
@@ -240,7 +240,7 @@
       "group": {
         "id": 3,
         "name": "scoring alliance",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -251,7 +251,7 @@
       "group": {
         "id": 3,
         "name": "scoring alliance",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {

@@ -86,14 +86,14 @@ pub struct AutoSelector {
     index: usize,
     /// "Red" or "Blue", matching the names `Toggle::get_color` returns.
     alliance: &'static str,
-    auto_dirty: bool,
-    alliance_dirty: bool,
-    screen_cleared: bool,
+    /// The controller shows a default widget until the screen is cleared once.
+    needs_clear: bool,
+    dirty: bool,
     last_write: Option<Instant>,
 }
 
 impl AutoSelector {
-    /// The controller silently drops screen writes sent closer together than ~50ms.
+    /// The controller rejects screen writes sent closer together than ~50ms.
     const WRITE_INTERVAL: Duration = Duration::from_millis(60);
 
     pub fn new(routines: &'static [AutoRoutine]) -> Self {
@@ -102,9 +102,8 @@ impl AutoSelector {
             routines,
             index: 0,
             alliance: "Red",
-            auto_dirty: true,
-            alliance_dirty: true,
-            screen_cleared: false,
+            needs_clear: true,
+            dirty: true,
             last_write: None,
         }
     }
@@ -119,24 +118,24 @@ impl AutoSelector {
 
     pub fn toggle_alliance(&mut self) {
         self.alliance = if self.alliance == "Red" { "Blue" } else { "Red" };
-        self.alliance_dirty = true;
+        self.dirty = true;
     }
 
     pub fn next(&mut self) {
         self.index = (self.index + 1) % self.routines.len();
-        self.auto_dirty = true;
+        self.dirty = true;
     }
 
     pub fn prev(&mut self) {
         self.index = (self.index + self.routines.len() - 1) % self.routines.len();
-        self.auto_dirty = true;
+        self.dirty = true;
     }
 
     pub fn select(&mut self, name: &str) -> bool {
         match self.routines.iter().position(|routine| routine.name == name) {
             Some(index) => {
                 self.index = index;
-                self.auto_dirty = true;
+                self.dirty = true;
                 true
             }
             None => false,
@@ -156,10 +155,9 @@ impl AutoSelector {
         }
     }
 
-    /// Draws at most one changed line. Call this only while disabled: `vexControllerTextSet` blocks
-    /// the CPU until the controller answers, and a slow link holds that for a few seconds.
+    /// Writes the selection only after it changes, retrying rejected writes no faster than the controller accepts them.
     pub fn draw(&mut self, controller: &mut Controller) {
-        if self.screen_cleared && !self.auto_dirty && !self.alliance_dirty {
+        if !self.needs_clear && !self.dirty {
             return;
         }
         if self.last_write.is_some_and(|last| last.elapsed() < Self::WRITE_INTERVAL) {
@@ -167,36 +165,17 @@ impl AutoSelector {
         }
         self.last_write = Some(Instant::now());
 
-        let wrote = if !self.screen_cleared {
-            controller.try_clear_screen().is_ok()
-        } else if self.auto_dirty {
-            let line = Self::padded(format!("Auto: {}", self.selected().name));
-            controller.try_set_text(line, 1, 1).is_ok()
-        } else if self.alliance_dirty {
-            let line = Self::padded(format!("Alliance: {}", self.alliance));
-            controller.try_set_text(line, 2, 1).is_ok()
-        } else {
-            false
-        };
-
-        if !wrote {
+        if self.needs_clear {
+            self.needs_clear = controller.try_clear_screen().is_err();
             return;
         }
-        if !self.screen_cleared {
-            self.screen_cleared = true;
-        } else if self.auto_dirty {
-            self.auto_dirty = false;
-        } else {
-            self.alliance_dirty = false;
-        }
-    }
 
-    /// Padded so a shorter string overwrites a longer one.
-    /// `try_set_text` addresses the cell it is given, so column 1 is the second cell and the line is one shorter than the display.
-    fn padded(mut line: String) -> String {
+        // `try_set_text` addresses the cell it is given, so column 1 is the second cell and the line is one shorter than the display.
+        // Padding to that width makes a shorter line overwrite a longer one.
         let width = Controller::MAX_COLUMNS - 1;
+        let mut line = format!("{}: {}", self.alliance, self.selected().name);
         line.truncate(width);
-        format!("{line:<width$}", width = width)
+        self.dirty = controller.try_set_text(format!("{line:<width$}"), 1, 1).is_err();
     }
 }
 
@@ -218,8 +197,7 @@ mod tests {
         }
 
         assert!(start.elapsed() < Duration::from_millis(500));
-        assert!(!selector.screen_cleared);
-        assert!(selector.auto_dirty);
-        assert!(selector.alliance_dirty);
+        assert!(selector.needs_clear);
+        assert!(selector.dirty);
     }
 }

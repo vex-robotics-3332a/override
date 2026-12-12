@@ -53,8 +53,8 @@
     {
       "type": "action",
       "name": "Action 1",
-      "code": "robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(500)).await;",
-      "time": 0.0,
+      "code": "robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(250)).await;",
+      "time": 250.0,
       "group": {
         "id": 1,
         "name": "Grabbing wall pin",
@@ -66,7 +66,7 @@
       "id": 2,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 0.0,
+      "start_speed": 10.0,
       "end_speed": 70.0,
       "curves": [
         {
@@ -187,7 +187,7 @@
       "type": "action",
       "name": "Action 4",
       "code": "robot.toggle.auto_toggle_loop(Duration::from_millis(1000)).await;\n//robot.chassis.distance_reset(&robot.dsrs.front, Wall::Left).await;\n//robot.chassis.distance_reset(&robot.dsrs.left, Wall::Bottom).await;",
-      "time": 0.0,
+      "time": 600.0,
       "group": {
         "id": 2,
         "name": "Toggle",
@@ -290,18 +290,18 @@
       "group": {
         "id": 4,
         "name": "grabbing 1st stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
       "type": "action",
       "name": "Action 6",
-      "code": "robot.chassis.turn(100.0, 150.0, 1000.0).await;\nsleep(Duration::from_millis(100)).await;",
+      "code": "robot.chassis.turn(100.0, 135.0, 1000.0).await;\nsleep(Duration::from_millis(100)).await;",
       "time": 300.0,
       "group": {
         "id": 4,
         "name": "grabbing 1st stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -362,27 +362,16 @@
       "group": {
         "id": 4,
         "name": "grabbing 1st stack",
-        "collapsed": false
-      }
-    },
-    {
-      "type": "action",
-      "name": "Action 7",
-      "code": "robot.lift.score_height(2, \"alliance\");\nrobot.chassis.turn_with_conditions(100.0, 45.0, 50.0, false, 1000.0, \"none\").await;",
-      "time": 0.0,
-      "group": {
-        "id": 4,
-        "name": "grabbing 1st stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
       "type": "motion",
       "id": 7,
-      "g1_continuity": false,
+      "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 20.0,
-      "end_speed": 10.0,
+      "start_speed": 10.0,
+      "end_speed": 20.0,
       "curves": [
         {
           "points": [
@@ -391,39 +380,39 @@
               50.73688553567618
             ],
             [
-              39.89393476672189,
-              47.77062778836877
+              50.88405097335885,
+              42.692597772248966
             ],
             [
-              39.81745823515308,
-              46.207964891090484
+              46.48424036542439,
+              34.889028825294986
             ],
             [
-              31.305968502715537,
-              46.39662764194584
+              30.563780217148953,
+              42.893752549511106
             ]
           ],
           "max_speed": 100.0,
           "reversed": true
         }
       ],
-      "code": "robot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
+      "code": "robot.lift.score_height(2, \"alliance\");\nsleep(Duration::from_millis(800)).await;\nrobot.chassis.end_motion_when(|| robot.lift.at_alliance_goal(), true).await;",
       "timeout": null,
       "group": {
         "id": 4,
         "name": "grabbing 1st stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
       "type": "action",
-      "name": "Action 8",
+      "name": "Action 7",
       "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(300)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(150)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
       "time": 450.0,
       "group": {
         "id": 4,
         "name": "grabbing 1st stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -437,20 +426,20 @@
         {
           "points": [
             [
-              31.305968502715537,
-              46.39662764194584
+              30.563780217148953,
+              42.893752549511106
             ],
             [
-              37.159865749179694,
-              46.266872171110506
+              33.97472662707693,
+              41.178746614049
             ],
             [
-              38.81998040647449,
-              44.97603052727155
+              36.1307572593013,
+              40.775894327935916
             ],
             [
-              42.198557152714436,
-              41.913742846297
+              38.48588533934875,
+              38.17273826651149
             ]
           ],
           "max_speed": 100.0,
@@ -458,22 +447,22 @@
         }
       ],
       "code": "",
-      "timeout": null,
+      "timeout": 1000.0,
       "group": {
         "id": 5,
         "name": "grabbing 2nd stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
       "type": "action",
-      "name": "Action 9",
+      "name": "Action 8",
       "code": "robot.chassis.turn(100.0, 45.0, 1000.0).await;\nsleep(Duration::from_millis(100)).await;",
       "time": 0.0,
       "group": {
         "id": 5,
         "name": "grabbing 2nd stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -487,20 +476,20 @@
         {
           "points": [
             [
-              42.198557152714436,
-              41.913742846297
+              38.48588533934875,
+              38.17273826651149
             ],
             [
-              40.4269857717096,
-              40.13175098919905
+              34.68387876036519,
+              34.41889618292694
             ],
             [
-              39.81145432553873,
-              39.509225830062945
+              33.90961516519903,
+              33.620841046975286
             ],
             [
-              31.953869958206283,
-              31.648906965140654
+              32.03869738813244,
+              31.711907985660588
             ]
           ],
           "max_speed": 100.0,
@@ -509,8 +498,8 @@
         {
           "points": [
             [
-              31.953869958206283,
-              31.648906965140654
+              32.03869738813244,
+              31.711907985660588
             ],
             [
               29.675050520693425,
@@ -534,18 +523,18 @@
       "group": {
         "id": 5,
         "name": "grabbing 2nd stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
       "type": "action",
-      "name": "Action 10",
+      "name": "Action 9",
       "code": "robot.lift.score_height(3, \"alliance\");\nrobot.chassis.turn_with_conditions(100.0, 290.0, 50.0, false, 1000.0, \"none\").await;",
       "time": 0.0,
       "group": {
         "id": 5,
         "name": "grabbing 2nd stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -584,18 +573,18 @@
       "group": {
         "id": 5,
         "name": "grabbing 2nd stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
       "type": "action",
-      "name": "Action 11",
+      "name": "Action 10",
       "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(300)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(150)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
       "time": 450.0,
       "group": {
         "id": 5,
         "name": "grabbing 2nd stack",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -642,7 +631,7 @@
       "id": 12,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 25.0,
+      "start_speed": 15.0,
       "end_speed": 20.0,
       "curves": [
         {
@@ -652,16 +641,16 @@
               10.092353501598069
             ],
             [
-              24.144270851316964,
-              14.066143611038115
+              24.807496551835932,
+              13.363717820872978
             ],
             [
-              16.855261569782332,
-              11.044172691085663
+              18.103406067049786,
+              11.892821149095113
             ],
             [
-              10.216137216177062,
-              11.126470310587791
+              10.424093840108002,
+              11.448080110478855
             ]
           ],
           "max_speed": 100.0,
@@ -669,7 +658,7 @@
         }
       ],
       "code": "",
-      "timeout": null,
+      "timeout": 1100.0,
       "group": {
         "id": 6,
         "name": "matchload 1",
@@ -678,9 +667,9 @@
     },
     {
       "type": "action",
-      "name": "Action 12",
-      "code": "robot.lift.claw_close();\nsleep(Duration::from_millis(75)).await;\n",
-      "time": 75.0,
+      "name": "Action 11",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(150)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-12.0, -6.0, Duration::from_millis(100)).await;\n",
+      "time": 250.0,
       "group": {
         "id": 6,
         "name": "matchload 1",
@@ -698,12 +687,12 @@
         {
           "points": [
             [
-              10.216137216177062,
-              11.126470310587791
+              10.051660381928308,
+              11.81854673732147
             ],
             [
-              16.205719951680415,
-              11.052224314476074
+              16.086264059507698,
+              12.327174419354058
             ],
             [
               23.860150960945447,
@@ -718,7 +707,7 @@
           "reversed": false
         }
       ],
-      "code": "",
+      "code": "sleep(Duration::from_millis(300)).await;\nrobot.lift.score_height(4, \"alliance\");",
       "timeout": null,
       "group": {
         "id": 6,
@@ -757,7 +746,7 @@
           "reversed": true
         }
       ],
-      "code": "robot.lift.score_height(4, \"alliance\");",
+      "code": "",
       "timeout": null,
       "group": {
         "id": 6,
@@ -767,8 +756,8 @@
     },
     {
       "type": "action",
-      "name": "Action 13",
-      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
+      "name": "Action 12",
+      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.claw_open();",
       "time": 300.0,
       "group": {
         "id": 6,
@@ -778,7 +767,7 @@
     },
     {
       "type": "action",
-      "name": "Action 14",
+      "name": "Action 13",
       "code": "robot.lift.cascade_to_height(-50.0);\nrobot.lift.claw_open();\n",
       "time": 0.0,
       "group": {
@@ -793,7 +782,7 @@
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 10.0,
-      "end_speed": 25.0,
+      "end_speed": 15.0,
       "curves": [
         {
           "points": [
@@ -818,7 +807,7 @@
           "reversed": false
         }
       ],
-      "code": "",
+      "code": "sleep(Duration::from_millis(300)).await;\nrobot.lift.cascade_to_height(-50.0);",
       "timeout": null,
       "group": {
         "id": 7,
@@ -831,8 +820,8 @@
       "id": 16,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 25.0,
-      "end_speed": 20.0,
+      "start_speed": 20.0,
+      "end_speed": 25.0,
       "curves": [
         {
           "points": [
@@ -845,12 +834,12 @@
               14.066143611038115
             ],
             [
-              16.855261569782332,
-              11.044172691085663
+              17.072064160902933,
+              12.345776833935474
             ],
             [
-              10.216137216177062,
-              11.126470310587791
+              10.382169668891361,
+              11.836294155019289
             ]
           ],
           "max_speed": 100.0,
@@ -867,9 +856,9 @@
     },
     {
       "type": "action",
-      "name": "Action 15",
-      "code": "robot.lift.claw_close();\nsleep(Duration::from_millis(75)).await;\n",
-      "time": 75.0,
+      "name": "Action 14",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(250)).await;\nrobot.lift.claw_close_no_raise();\nrobot.chassis.drive_raw_v(-12.0, -6.0, Duration::from_millis(200)).await;",
+      "time": 450.0,
       "group": {
         "id": 7,
         "name": "matchload 1b",
@@ -887,12 +876,12 @@
         {
           "points": [
             [
-              10.216137216177062,
-              11.126470310587791
+              10.382169668891361,
+              11.836294155019289
             ],
             [
-              16.56228886971145,
-              11.04780433804854
+              16.63692338731854,
+              12.312637793058796
             ],
             [
               23.586799960235012,
@@ -907,7 +896,7 @@
           "reversed": false
         }
       ],
-      "code": "sleep(Duration::from_millis(200));\nrobot.lift.score_height(0, \"alliance\");",
+      "code": "sleep(Duration::from_millis(200)).await;\nrobot.lift.score_height(0, \"alliance\");",
       "timeout": null,
       "group": {
         "id": 7,
@@ -956,9 +945,9 @@
     },
     {
       "type": "action",
-      "name": "Action 16",
-      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
-      "time": 300.0,
+      "name": "Action 15",
+      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.cascade_to_height(0.0);\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(300)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
+      "time": 500.0,
       "group": {
         "id": 7,
         "name": "matchload 1b",
@@ -971,7 +960,7 @@
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 15.0,
-      "end_speed": 21.0,
+      "end_speed": 15.0,
       "curves": [
         {
           "points": [
@@ -1009,7 +998,7 @@
       "id": 20,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 21.0,
+      "start_speed": 15.0,
       "end_speed": 20.0,
       "curves": [
         {
@@ -1023,8 +1012,8 @@
               16.67424380064736
             ],
             [
-              21.70044605843981,
-              11.443897703416752
+              21.682069313547906,
+              11.769766477460308
             ],
             [
               10.281596006265238,
@@ -1045,9 +1034,9 @@
     },
     {
       "type": "action",
-      "name": "Action 17",
-      "code": "robot.lift.claw_close();\nsleep(Duration::from_millis(75)).await;",
-      "time": 75.0,
+      "name": "Action 16",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(150)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-12.0, -6.0, Duration::from_millis(100)).await;",
+      "time": 250.0,
       "group": {
         "id": 8,
         "name": "matchload 2b",
@@ -1069,8 +1058,8 @@
               11.387756547203224
             ],
             [
-              16.556049392712065,
-              11.418605106043518
+              16.60950409104094,
+              11.599793684695946
             ],
             [
               23.586799960235012,
@@ -1134,7 +1123,7 @@
     },
     {
       "type": "action",
-      "name": "Action 18",
+      "name": "Action 17",
       "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
       "time": 300.0,
       "group": {
@@ -1149,7 +1138,7 @@
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 15.0,
-      "end_speed": 21.0,
+      "end_speed": 15.0,
       "curves": [
         {
           "points": [
@@ -1187,7 +1176,7 @@
       "id": 24,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 21.0,
+      "start_speed": 15.0,
       "end_speed": 20.0,
       "curves": [
         {
@@ -1201,8 +1190,8 @@
               16.67424380064736
             ],
             [
-              21.70044605843981,
-              11.443897703416752
+              21.522155285463693,
+              11.7836720451198
             ],
             [
               10.281596006265238,
@@ -1223,9 +1212,9 @@
     },
     {
       "type": "action",
-      "name": "Action 19",
-      "code": "robot.lift.claw_close();\nsleep(Duration::from_millis(75)).await;",
-      "time": 75.0,
+      "name": "Action 18",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(150)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-12.0, -6.0, Duration::from_millis(100)).await;",
+      "time": 250.0,
       "group": {
         "id": 9,
         "name": "matchload 3b",
@@ -1247,8 +1236,8 @@
               11.387756547203224
             ],
             [
-              16.556049392712065,
-              11.418605106043518
+              16.43813350717626,
+              11.604602395312044
             ],
             [
               23.586799960235012,
@@ -1312,7 +1301,7 @@
     },
     {
       "type": "action",
-      "name": "Action 20",
+      "name": "Action 19",
       "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
       "time": 300.0,
       "group": {
@@ -1327,7 +1316,7 @@
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 15.0,
-      "end_speed": 21.0,
+      "end_speed": 15.0,
       "curves": [
         {
           "points": [
@@ -1365,7 +1354,7 @@
       "id": 28,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 21.0,
+      "start_speed": 15.0,
       "end_speed": 20.0,
       "curves": [
         {
@@ -1379,8 +1368,8 @@
               16.67424380064736
             ],
             [
-              21.70044605843981,
-              11.443897703416752
+              21.637541910723346,
+              11.873762371764855
             ],
             [
               10.281596006265238,
@@ -1401,9 +1390,9 @@
     },
     {
       "type": "action",
-      "name": "Action 21",
-      "code": "robot.lift.claw_close();\nsleep(Duration::from_millis(75)).await;",
-      "time": 75.0,
+      "name": "Action 20",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(150)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-12.0, -6.0, Duration::from_millis(100)).await;",
+      "time": 250.0,
       "group": {
         "id": 10,
         "name": "matchload 4b",
@@ -1425,8 +1414,8 @@
               11.387756547203224
             ],
             [
-              16.556049392712065,
-              11.418605106043518
+              16.54498809433839,
+              11.655813921016685
             ],
             [
               23.586799960235012,
@@ -1490,7 +1479,7 @@
     },
     {
       "type": "action",
-      "name": "Action 22",
+      "name": "Action 21",
       "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
       "time": 300.0,
       "group": {
@@ -1505,7 +1494,7 @@
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 15.0,
-      "end_speed": 21.0,
+      "end_speed": 15.0,
       "curves": [
         {
           "points": [
@@ -1543,7 +1532,7 @@
       "id": 32,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 21.0,
+      "start_speed": 15.0,
       "end_speed": 20.0,
       "curves": [
         {
@@ -1557,12 +1546,12 @@
               16.67424380064736
             ],
             [
-              21.70044605843981,
-              11.443897703416752
+              22.01487461664115,
+              12.414394465930911
             ],
             [
-              10.281596006265238,
-              11.387756547203224
+              10.60176115009576,
+              11.962797324164796
             ]
           ],
           "max_speed": 100.0,
@@ -1579,9 +1568,9 @@
     },
     {
       "type": "action",
-      "name": "Action 23",
-      "code": "robot.lift.claw_close();\nsleep(Duration::from_millis(75)).await;",
-      "time": 75.0,
+      "name": "Action 22",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(150)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-12.0, -6.0, Duration::from_millis(100)).await;",
+      "time": 250.0,
       "group": {
         "id": 11,
         "name": "matchload 5b",
@@ -1599,12 +1588,12 @@
         {
           "points": [
             [
-              10.281596006265238,
-              11.387756547203224
+              10.60176115009576,
+              11.962797324164796
             ],
             [
-              16.556049392712065,
-              11.418605106043518
+              16.557800377323773,
+              12.198467485435627
             ],
             [
               23.586799960235012,
@@ -1668,8 +1657,8 @@
     },
     {
       "type": "action",
-      "name": "Action 24",
-      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.claw_open();\nrobot.lift.matchload();",
+      "name": "Action 23",
+      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(100)).await;\nrobot.lift.claw_open();",
       "time": 300.0,
       "group": {
         "id": 11,
@@ -1682,8 +1671,8 @@
       "id": 35,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 0.0,
-      "end_speed": 0.0,
+      "start_speed": 15.0,
+      "end_speed": 15.0,
       "curves": [
         {
           "points": [
@@ -1692,16 +1681,127 @@
               19.615572616034612
             ],
             [
-              30.46274883891359,
-              16.073059910965252
+              37.139323199639506,
+              18.90014499355582
             ],
             [
-              28.53695387427467,
-              20.741723835701947
+              29.58309299061768,
+              15.194468378269875
             ],
             [
-              25.60466750502951,
-              24.775863773780443
+              30.73401771556746,
+              11.81027047920719
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "sleep(Duration::from_millis(200)).await;\nrobot.lift.cascade_to_height(-50.0);",
+      "timeout": null,
+      "group": {
+        "id": 12,
+        "name": "matchload 1m",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 36,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 21.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              30.73401771556746,
+              11.81027047920719
+            ],
+            [
+              29.0798392886226,
+              16.67424380064736
+            ],
+            [
+              21.780887602872838,
+              11.925982216273383
+            ],
+            [
+              10.281596006265238,
+              11.387756547203224
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 12,
+        "name": "matchload 1m",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 24",
+      "code": "robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(250)).await;\nrobot.lift.claw_close_no_raise();\nrobot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(200)).await;",
+      "time": 450.0,
+      "group": {
+        "id": 12,
+        "name": "matchload 1m",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 37,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 30.0,
+      "curves": [
+        {
+          "points": [
+            [
+              10.281596006265238,
+              11.387756547203224
+            ],
+            [
+              16.275034628444395,
+              11.668280132969581
+            ],
+            [
+              22.269276335016848,
+              11.87983617988815
+            ],
+            [
+              47.763801108495144,
+              12.211192619769946
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        },
+        {
+          "points": [
+            [
+              47.763801108495144,
+              12.211192619769946
+            ],
+            [
+              55.851139043495344,
+              12.316305051951872
+            ],
+            [
+              68.83908123590784,
+              11.596264972815817
+            ],
+            [
+              69.97025992999902,
+              2.442570935008888
             ]
           ],
           "max_speed": 100.0,
@@ -1712,35 +1812,46 @@
       "timeout": null,
       "group": {
         "id": 12,
-        "name": "2nd wall pin",
-        "collapsed": false
+        "name": "matchload 1m",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 25",
+      "code": "robot.toggle.auto_toggle_loop(Duration::from_millis(1000)).await;",
+      "time": 600.0,
+      "group": {
+        "id": 12,
+        "name": "matchload 1m",
+        "collapsed": true
       }
     },
     {
       "type": "motion",
-      "id": 36,
+      "id": 38,
       "g1_continuity": true,
       "snap_to_previous": true,
-      "start_speed": 0.0,
-      "end_speed": 0.0,
+      "start_speed": 30.0,
+      "end_speed": 25.0,
       "curves": [
         {
           "points": [
             [
-              25.60466750502951,
-              24.775863773780443
+              69.97025992999902,
+              2.442570935008888
             ],
             [
-              29.132412143478106,
-              19.922512584561062
+              68.43265354963398,
+              14.885148248356781
             ],
             [
-              35.09010540047832,
-              16.458547731887354
+              54.51295798739893,
+              27.306546354227788
             ],
             [
-              39.00981191685032,
-              14.122211670635522
+              56.45947504454763,
+              39.0463926119711
             ]
           ],
           "max_speed": 100.0,
@@ -1749,59 +1860,370 @@
         {
           "points": [
             [
-              39.00981191685032,
-              14.122211670635522
+              56.45947504454763,
+              39.0463926119711
             ],
             [
-              40.58301498113473,
-              13.184505994098913
+              58.20611969471439,
+              49.58076711671045
             ],
             [
-              41.41777728458001,
-              12.345006292062664
+              62.87730612403827,
+              56.61391518269488
             ],
             [
-              41.95,
-              11.2219
+              65.87711984188198,
+              62.011668404503524
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.score_height(0, \"midfield\");\nsleep(Duration::from_millis(1500)).await;\nrobot.chassis.end_motion_when(|| robot.lift.at_neutral_goal(), true).await;",
+      "timeout": null,
+      "group": {
+        "id": 13,
+        "name": "scoring starting pin mid",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 26",
+      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(50)).await;\nrobot.lift.cascade_to_height(700.0);\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(400)).await;\nrobot.lift.claw_open();",
+      "time": 450.0,
+      "group": {
+        "id": 13,
+        "name": "scoring starting pin mid",
+        "collapsed": true
+      }
+    },
+    {
+      "type": "motion",
+      "id": 39,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 10.0,
+      "curves": [
+        {
+          "points": [
+            [
+              65.87711984188198,
+              62.011668404503524
+            ],
+            [
+              59.02488032217607,
+              49.68200349094902
+            ],
+            [
+              69.55689297603872,
+              46.92867887211642
+            ],
+            [
+              78.68206315191802,
+              59.29234789514821
+            ]
+          ],
+          "max_speed": 50.0,
+          "reversed": false
+        },
+        {
+          "points": [
+            [
+              78.68206315191802,
+              59.29234789514821
+            ],
+            [
+              83.09130454545328,
+              65.2664174392341
+            ],
+            [
+              86.66561463299992,
+              69.71050806931274
+            ],
+            [
+              93.46640768435944,
+              69.74119160405594
+            ]
+          ],
+          "max_speed": 40.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": 2400.0,
+      "group": {
+        "id": 14,
+        "name": "scoring first pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 27",
+      "code": "robot.chassis.turn(100.0, 270.0, 1000.0).await;",
+      "time": 0.0,
+      "group": {
+        "id": 14,
+        "name": "scoring first pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 40,
+      "g1_continuity": false,
+      "snap_to_previous": true,
+      "start_speed": 0.0,
+      "end_speed": 10.0,
+      "curves": [
+        {
+          "points": [
+            [
+              93.46640768435944,
+              69.74119160405594
+            ],
+            [
+              93.44129895155099,
+              77.12947737879051
+            ],
+            [
+              93.47424378707848,
+              79.95002846206198
+            ],
+            [
+              93.4832128203111,
+              87.57474522943357
             ]
           ],
           "max_speed": 40.0,
           "reversed": true
         }
       ],
-      "code": "",
+      "code": "robot.lift.matchload();\nrobot.lift.auto_clamp_task(2000).await;\nrobot.chassis.end_motion();\n",
       "timeout": null,
       "group": {
-        "id": 12,
-        "name": "2nd wall pin",
+        "id": 14,
+        "name": "scoring first pin mid",
         "collapsed": false
       }
     },
     {
       "type": "motion",
-      "id": 37,
+      "id": 41,
       "g1_continuity": true,
       "snap_to_previous": true,
       "start_speed": 20.0,
-      "end_speed": 40.0,
+      "end_speed": 30.0,
       "curves": [
         {
           "points": [
             [
-              41.95,
-              11.2219
+              93.4832128203111,
+              87.57474522943357
             ],
             [
-              43.397586921093534,
-              8.167175103290528
+              93.49090709096,
+              94.11576619655175
             ],
             [
-              44.53455516353577,
-              8.064765861027183
+              80.29301613992553,
+              91.08012837934812
             ],
             [
-              44.54815032969891,
-              5.710441842900309
+              73.46254835154176,
+              76.85862747853865
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.score_height(1, \"midfield\");\nsleep(Duration::from_millis(500)).await;\nrobot.chassis.end_motion_when(|| robot.lift.at_neutral_goal(), true).await;",
+      "timeout": null,
+      "group": {
+        "id": 14,
+        "name": "scoring first pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 28",
+      "code": "robot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nsleep(Duration::from_millis(200)).await;\nrobot.lift.drop();\nrobot.chassis.drive_raw_v(-4.0, -4.0, Duration::from_millis(200)).await;\nrobot.lift.claw_open();",
+      "time": 600.0,
+      "group": {
+        "id": 14,
+        "name": "scoring first pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 42,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 20.0,
+      "curves": [
+        {
+          "points": [
+            [
+              73.46254835154176,
+              76.85862747853865
+            ],
+            [
+              77.57739069597774,
+              85.42601055113084
+            ],
+            [
+              92.04364749364024,
+              99.27849084805833
+            ],
+            [
+              95.9766033238289,
+              95.64318403703697
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "",
+      "timeout": null,
+      "group": {
+        "id": 15,
+        "name": "scoring second pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 43,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 10.0,
+      "end_speed": 0.0,
+      "curves": [
+        {
+          "points": [
+            [
+              95.9766033238289,
+              95.64318403703697
+            ],
+            [
+              91.57051182116525,
+              99.71581926133037
+            ],
+            [
+              101.57905349511769,
+              106.75359122809604
+            ],
+            [
+              104.8865578815273,
+              109.01071900695288
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": true
+        },
+        {
+          "points": [
+            [
+              104.8865578815273,
+              109.01071900695288
+            ],
+            [
+              108.04058897090603,
+              111.16311258093172
+            ],
+            [
+              109.28166244517588,
+              111.91312466677195
+            ],
+            [
+              110.6463716596774,
+              112.79964279366018
+            ]
+          ],
+          "max_speed": 45.0,
+          "reversed": true
+        }
+      ],
+      "code": "robot.lift.matchload();\nrobot.lift.auto_clamp_task(2000).await;\nrobot.chassis.end_motion();",
+      "timeout": null,
+      "group": {
+        "id": 15,
+        "name": "scoring second pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 44,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 20.0,
+      "end_speed": 30.0,
+      "curves": [
+        {
+          "points": [
+            [
+              110.6463716596774,
+              112.79964279366018
+            ],
+            [
+              106.24385942851696,
+              109.93976110216263
+            ],
+            [
+              76.82608132182385,
+              94.15427586818072
+            ],
+            [
+              82.26793806646526,
+              88.83610271903322
+            ]
+          ],
+          "max_speed": 100.0,
+          "reversed": false
+        }
+      ],
+      "code": "robot.lift.score_height(2, \"midfield\");",
+      "timeout": null,
+      "group": {
+        "id": 15,
+        "name": "scoring second pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "motion",
+      "id": 45,
+      "g1_continuity": true,
+      "snap_to_previous": true,
+      "start_speed": 30.0,
+      "end_speed": 25.0,
+      "curves": [
+        {
+          "points": [
+            [
+              82.26793806646526,
+              88.83610271903322
+            ],
+            [
+              79.84431291134084,
+              91.2046432426832
+            ],
+            [
+              74.62274015402419,
+              87.09102587322673
+            ],
+            [
+              72.44632392081084,
+              77.99164910750967
             ]
           ],
           "max_speed": 100.0,
@@ -1809,10 +2231,21 @@
         }
       ],
       "code": "",
-      "timeout": null,
+      "timeout": 1200.0,
       "group": {
-        "id": 12,
-        "name": "2nd wall pin",
+        "id": 15,
+        "name": "scoring second pin mid",
+        "collapsed": false
+      }
+    },
+    {
+      "type": "action",
+      "name": "Action 29",
+      "code": "robot.lift.cascade_to_height(800.0);",
+      "time": 0.0,
+      "group": {
+        "id": 15,
+        "name": "scoring second pin mid",
         "collapsed": false
       }
     }

@@ -34,6 +34,7 @@ impl Robot {
             self.chassis.op_control_tick(&controller_state);
             self.binding(&controller_state);
             self.auto_selector.tick(&controller_state);
+            self.auto_selector.draw(&mut self.controller);
             self.toggle.alliance = self.auto_selector.alliance();
             sleep(SLEEP_INTERVAL).await;
         }

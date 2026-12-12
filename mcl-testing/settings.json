@@ -20,11 +20,11 @@
   "gaussian_factor": 1.0,
   "gaussian_floor": 0.01,
   "gaussian_stdev": 2.5,
-  "image_offset_x": 0.0,
+  "image_offset_x": -1.7,
   "image_offset_y": 0.0,
   "image_opacity": 0.8500000238418579,
-  "image_rotation": 0.0,
-  "image_width": 15.5,
+  "image_rotation": 270.0,
+  "image_width": 17.5,
   "kidnap": true,
   "linear_speed": 40.0,
   "max_range_mm": 2500.0,
@@ -50,14 +50,14 @@
       "y": -5.567
     }
   },
-  "robot_image": "",
+  "robot_image": "/Users/oliver/code/vex/override/Profiler/robot_image.png",
   "sensor_period_ms": 33.0,
   "show_mcl": true,
   "show_odom": false,
   "start_pose": {
-    "heading": 203.0,
-    "x": 38.83,
-    "y": 19.62
+    "heading": 90.0,
+    "x": 46.34,
+    "y": 11.75
   },
   "tracking_forward": 2.0,
   "turn_speed_deg": 90.0,

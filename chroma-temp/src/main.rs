@@ -143,7 +143,7 @@ async fn main(peripherals: Peripherals) {
                 beta: 0.019,
                 zeta: 0.7,
             },
-            exit_range: 0.5,
+            exit_range: 0.1,
         },
         goal_reset,
         PIDController::new(
@@ -189,7 +189,7 @@ async fn main(peripherals: Peripherals) {
     let toggle = Toggle::new(Motor::new(peripherals.port_5, Gearset::Green, Direction::Forward), OpticalSensor::new(peripherals.port_6), "Red");
 
     let mut auto_selector = AutoSelector::new(AUTOS);
-    auto_selector.select("Test3");
+    auto_selector.select("Skills");
 
     let mut robot = Robot::new(chassis, controller, lift, dsrs, auto_selector, toggle);
     

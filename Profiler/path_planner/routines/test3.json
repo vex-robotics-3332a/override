@@ -230,7 +230,7 @@
       "group": {
         "id": 3,
         "name": "grabbing starting pin mid",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -241,7 +241,7 @@
       "group": {
         "id": 3,
         "name": "grabbing starting pin mid",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -280,7 +280,7 @@
       "group": {
         "id": 3,
         "name": "grabbing starting pin mid",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -341,7 +341,7 @@
       "group": {
         "id": 3,
         "name": "grabbing starting pin mid",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -352,7 +352,7 @@
       "group": {
         "id": 3,
         "name": "grabbing starting pin mid",
-        "collapsed": false
+        "collapsed": true
       }
     },
     {
@@ -430,7 +430,7 @@
           "reversed": true
         }
       ],
-      "code": "robot.chassis.end_motion_when(|| robot.lift.at_neutral_goal(), true).await;",
+      "code": "sleep(Duration::from_millis(1000)).await;\nrobot.chassis.end_motion_when(|| robot.lift.at_neutral_goal(), true).await;",
       "timeout": null,
       "group": {
         "id": 4,
@@ -631,7 +631,12 @@
         }
       ],
       "code": "",
-      "timeout": null
+      "timeout": null,
+      "group": {
+        "id": 6,
+        "name": "scoring second pin mid",
+        "collapsed": true
+      }
     },
     {
       "type": "motion",
@@ -687,7 +692,12 @@
         }
       ],
       "code": "robot.lift.matchload();\nrobot.lift.auto_clamp_task(2000).await;\nrobot.chassis.end_motion();",
-      "timeout": null
+      "timeout": null,
+      "group": {
+        "id": 6,
+        "name": "scoring second pin mid",
+        "collapsed": true
+      }
     },
     {
       "type": "motion",
@@ -721,7 +731,12 @@
         }
       ],
       "code": "robot.lift.score_height(2, \"midfield\");",
-      "timeout": null
+      "timeout": null,
+      "group": {
+        "id": 6,
+        "name": "scoring second pin mid",
+        "collapsed": true
+      }
     },
     {
       "type": "motion",
@@ -755,7 +770,12 @@
         }
       ],
       "code": "",
-      "timeout": 1200.0
+      "timeout": 1200.0,
+      "group": {
+        "id": 6,
+        "name": "scoring second pin mid",
+        "collapsed": true
+      }
     }
   ]
 }

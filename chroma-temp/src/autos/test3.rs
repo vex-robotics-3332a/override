@@ -78,6 +78,7 @@ pub async fn run(robot: &mut Robot) {
 	// Motion 8
 	let mut motion8 = MotionProfile::new("test3/motion8.json");
 	join(robot.chassis.drive_along(&mut motion8), async {
+		sleep(Duration::from_millis(1000)).await;
 		robot.chassis.end_motion_when(|| robot.lift.at_neutral_goal(), true).await;
 	}).await;
 

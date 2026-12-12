@@ -91,6 +91,10 @@ impl Lift {
         }
     }
 
+    pub fn claw_close_no_raise(&self) {
+        self.claw.try_lock().expect("Claw locked during close").close();
+    }
+
     pub fn claw_toggle(&self) {
         if self.claw_is_open() {
             self.claw_close();
@@ -107,7 +111,7 @@ impl Lift {
         self.spawn_macro(Duration::from_millis(1000), |lift| async move {
             // println!("Start position: {:.2}", lift.cascade_height().as_degrees());
             lift.claw_open();
-            lift.move_to(Angle::from_degrees(300.0)).await;
+            lift.move_to(Angle::from_degrees(295.0)).await;
             // println!("End position: {:.2}", lift.cascade_height().as_degrees());
         });
     }

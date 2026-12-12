@@ -100,13 +100,18 @@ impl Lidar {
         }
     }
 
-    pub fn is_all_invalid(&self) -> bool {
-        for sensor in &self.sensors {
-            if let Some(_) = sensor.get_distance() {
-                return false;
-            }
+    /// The sensor's reading, if the object it sees is wall-sized.
+    fn wall_distance(sensor: &dyn MCLDistance) -> Option<f64> {
+        let size = sensor.get_size()?;
+        if !(WALL_LOWER_SIZE_BOUND < size && size < WALL_UPPER_SIZE_BOUND) {
+            return None;
         }
-        true
+        sensor.get_distance()
+    }
+
+    /// Resampling without a wall reading weighs every particle equally, which only throws away spread.
+    pub fn has_wall_reading(&self) -> bool {
+        self.sensors.iter().any(|sensor| Self::wall_distance(&**sensor).is_some())
     }
 }
 
@@ -152,13 +157,8 @@ impl Particle {
         (x_dist.min(y_dist) - distance).abs()
     }
 
-    pub fn update_weight(&mut self, sensor: &dyn MCLDistance) {
-        if let Some(distance) = sensor.get_distance() && let Some(size) = sensor.get_size() {
-            if WALL_LOWER_SIZE_BOUND < size && size < WALL_UPPER_SIZE_BOUND {
-                let distance_error = self.get_distance_error(sensor, distance);
-                self.weight *= gaussian(distance_error);
-            }
-        }
+    pub fn update_weight(&mut self, sensor: &dyn MCLDistance, distance: f64) {
+        self.weight *= gaussian(self.get_distance_error(sensor, distance));
     }
 }
 
@@ -168,6 +168,7 @@ pub struct MCL<const PARTICLE_AMOUNT: usize> {
     pub average_pose: Pose,
     pub xy_noise: f64,
     rng: SmallRng,
+    new_particles: [Particle; PARTICLE_AMOUNT]
 }
 
 impl<const PARTICLE_AMOUNT: usize> MCL<PARTICLE_AMOUNT> {
@@ -178,6 +179,7 @@ impl<const PARTICLE_AMOUNT: usize> MCL<PARTICLE_AMOUNT> {
             average_pose: Pose::new(0.0, 0.0, Angle::ZERO),
             xy_noise,
             rng: SmallRng::seed_from_u64(vexide::time::user_uptime().as_micros() as u64),
+            new_particles: [Particle::default(); PARTICLE_AMOUNT]
         }
     }
 
@@ -206,58 +208,64 @@ impl<const PARTICLE_AMOUNT: usize> MCL<PARTICLE_AMOUNT> {
         }
         
         
-        for sensor in &mut self.lidar.sensors {
-            let unpackaged_sensor = &**sensor;
+        for sensor in &self.lidar.sensors {
+            let sensor = &**sensor;
+            let Some(distance) = Lidar::wall_distance(sensor) else { continue };
             for particle in &mut self.particles {
-                particle.update_weight(unpackaged_sensor);
+                particle.update_weight(sensor, distance);
             }
         }
-        
     }
 
-    pub fn resample(&mut self) {
+    pub fn resample(&mut self) -> Option<(f64, f64)> {
         let mut cumu = self.particles[0].weight;
         let total = self.particles.iter().fold(0.0, |weight_sum, p| p.weight + weight_sum);
         let stride = total / PARTICLE_AMOUNT as f64;
         let Ok(offset_distribution) = Uniform::new(0.0, stride) else {
-            return;
+            return None;
         };
-        let offset = offset_distribution.sample(&mut self.rng); 
-        let mut new_particles = [Particle::default(); PARTICLE_AMOUNT];
+        let slice_offset = offset_distribution.sample(&mut self.rng); 
+        let mut x_average= 0.0;
+        let mut y_average = 0.0;
         
         let mut index: usize = 0;
         for k in 0..PARTICLE_AMOUNT {
-            let slice = offset + k as f64 * stride;
+            let slice = slice_offset + k as f64 * stride;
             while slice > cumu && index + 1 < PARTICLE_AMOUNT{
                 index += 1;
                 cumu += self.particles[index].weight;
             }
-            new_particles[k] = self.particles[index];
+            self.new_particles[k] = self.particles[index];
+            x_average += self.particles[index].x;
+            y_average += self.particles[index].y;
         }
         
-        self.particles = new_particles;
+        core::mem::swap(&mut self.particles, &mut self.new_particles);
+
+        Some((x_average / PARTICLE_AMOUNT as f64, y_average / PARTICLE_AMOUNT as f64))
+    }
+
+    fn mean_position(&self) -> (f64, f64) {
+        let (x_total, y_total) = self.particles.iter().fold((0.0, 0.0), |(x, y), particle| (x + particle.x, y + particle.y));
+        (x_total / PARTICLE_AMOUNT as f64, y_total / PARTICLE_AMOUNT as f64)
     }
 
     pub fn tick(&mut self, pose_gain: Pose, robot_heading: Angle) {
         //Ticks MCL and updates average pose
         self.lidar.update_distance_readings();
         self.lidar.update_offsets(robot_heading);
-        
-        if !self.lidar.is_all_invalid() {
+
+        let resampled_average = if self.lidar.has_wall_reading() {
             self.update_particles(pose_gain, robot_heading);
-            self.resample();
-            
-        }
-        else {
+            self.resample()
+        } else {
             for particle in &mut self.particles {
                 particle.update_pos(pose_gain.x, pose_gain.y);
             }
-        }
-        
+            None
+        };
 
-        let x_average = self.particles.each_ref().iter().fold(0.0, |total, &particle| {total + particle.x}) / (PARTICLE_AMOUNT as f64);
-        let y_average = self.particles.each_ref().iter().fold(0.0, |total, &particle| {total + particle.y}) / (PARTICLE_AMOUNT as f64);
-
+        let (x_average, y_average) = resampled_average.unwrap_or_else(|| self.mean_position());
         self.average_pose = Pose::new(x_average, y_average, robot_heading);
     }
 }
@@ -343,5 +351,22 @@ mod sim {
 
         let error = ((mcl.average_pose.x - truth.x).powi(2) + (mcl.average_pose.y - truth.y).powi(2)).sqrt();
         assert!(error < 8.0, "cloud walked to ({:.2}, {:.2}), {error:.2} inches off", mcl.average_pose.x, mcl.average_pose.y);
+    }
+
+    #[test]
+    fn readings_that_are_not_wall_sized_leave_the_cloud_alone() {
+        let mut small_object = beam(Pose::new(4.5555, 1.630, Angle::ZERO), Some(20.0));
+        small_object.size = Some(WALL_LOWER_SIZE_BOUND - 10.0);
+        let mut mcl = MCL::<200>::new(Lidar::new(vec![Box::new(small_object)]), 0.5);
+        mcl.initalize(Pose::new(70.0, 100.0, Angle::ZERO));
+        let before: Vec<(f64, f64)> = mcl.particles.iter().map(|p| (p.x, p.y)).collect();
+
+        mcl.tick(Pose::new(1.0, -2.0, Angle::ZERO), Angle::ZERO);
+
+        for (particle, (x, y)) in mcl.particles.iter().zip(before) {
+            assert_eq!((particle.x, particle.y), (x + 1.0, y - 2.0));
+        }
+        let (x, y) = mcl.mean_position();
+        assert_eq!((mcl.average_pose.x, mcl.average_pose.y), (x, y));
     }
 }
