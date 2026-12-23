@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Any
 
 from parser import export_routine_macro
-from serialize import routine_to_disk_json, timeout_to_json
-from storage import resolve_sd_routine_dir
+from model.serialize import routine_to_disk_json, timeout_to_json
+from model.storage import PLANNER_DIR, resolve_sd_routine_dir
 
 # Local fallback when the configured SD card path is missing / unwritable.
-LOCAL_PROFILES_DIR = Path(__file__).resolve().parent / "exported_profiles"
+LOCAL_PROFILES_DIR = PLANNER_DIR / "exported_profiles"
 
 
 @dataclass
@@ -78,7 +78,7 @@ def choose_profile_root(sd_card_path: str, routine_name: str) -> tuple[Path | No
 
 def write_motion_profiles(routine, profile_dir: Path) -> list[Path]:
     """Write each motion's profile JSON into profile_dir as motionN.json."""
-    from actions import MotionAction
+    from ui.action_items import MotionAction, OptimizedMotionAction
 
     written: list[Path] = []
     profile_dir.mkdir(parents=True, exist_ok=True)
@@ -86,11 +86,14 @@ def write_motion_profiles(routine, profile_dir: Path) -> list[Path]:
         return written
 
     for action in routine.action_list.motion_actions():
-        if not isinstance(action, MotionAction):
-            continue
-        # Ensure a fresh profile before export.
+        # Do not solve an optimized motion here; Update is the only solve.
         action.recompute_profile()
-        profile = action.motion.profile or []
+        if isinstance(action, MotionAction):
+            profile = action.motion.profile or []
+        elif isinstance(action, OptimizedMotionAction):
+            profile = action.profile
+        else:
+            continue
         out = profile_dir / f"motion{action.motion_id}.json"
         doc = {
             "timeout": timeout_to_json(action.effective_timeout),
@@ -122,7 +125,7 @@ def export_routine(
             result.messages.append(f"Wrote routine macro: {macro_path}")
         else:
             # Older parser returned None; resolve for messaging.
-            from storage import resolve_routine_path
+            from model.storage import resolve_routine_path
 
             resolved = resolve_routine_path(code_root, doc.get("path", ""))
             result.macro_path = resolved

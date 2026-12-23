@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from motion import Curve, Motion, clamp_field_coord
+from model.motion import Curve, Hairpin, Line, Motion, Segment, clamp_field_coord
+from model.optimized import Anchor, OptimizedPath
 
 INF_TIMEOUT = "inf"
 
@@ -40,8 +41,11 @@ ROUTINE_FILE_VERSION = 1
 
 
 def curve_to_json(curve: Curve) -> dict[str, Any]:
+    points = curve.points
+    if isinstance(curve, Line):
+        points = [curve.points[0], curve.points[3]]
     return {
-        "points": [[float(x), float(y)] for x, y in curve.points],
+        "points": [[float(x), float(y)] for x, y in points],
         "max_speed": float(curve.max_speed),
         "reversed": bool(curve.reversed),
     }
@@ -56,27 +60,136 @@ def curve_from_json(data: dict[str, Any]) -> Curve:
     )
 
 
+def line_from_json(data: dict[str, Any]) -> Line:
+    points = [(float(p[0]), float(p[1])) for p in data["points"]]
+    return Line(
+        points=points,
+        max_speed=float(data.get("max_speed", 100.0)),
+        reversed=bool(data.get("reversed", False)),
+    )
+
+
+def hairpin_to_json(hairpin: Hairpin) -> dict[str, Any]:
+    return {
+        "delta_deg": float(abs(math.degrees(hairpin.turn_rad))),
+        "direction": hairpin.direction,
+        "direction_manual": bool(hairpin.direction_manual),
+        "end_pose": None if hairpin.pinned_end is None else [float(c) for c in hairpin.pinned_end],
+        "optimal": bool(hairpin.optimal),
+        "start_speed": float(hairpin.start_speed),
+        "end_speed": float(hairpin.end_speed),
+        "max_speed": float(hairpin.max_speed),
+        "angular_max": float(hairpin.angular_max),
+    }
+
+
+def hairpin_from_json(data: dict[str, Any]) -> Hairpin:
+    hairpin = Hairpin(
+        delta_deg=float(data.get("delta_deg", 180.0)),
+        direction="right" if data.get("direction") == "right" else "left",
+        optimal=bool(data.get("optimal", True)),
+        start_speed=float(data.get("start_speed", 30.0)),
+        end_speed=float(data.get("end_speed", 30.0)),
+        max_speed=float(data.get("max_speed", 100.0)),
+        angular_max=float(data.get("angular_max", 100.0)),
+    )
+    # The short turn comes from the neighbouring curves when the routine opens.
+    # Left/Right in the editor can still force the long way for this session.
+    hairpin.direction_manual = False
+    end = data.get("end_pose")
+    if isinstance(end, (list, tuple)) and len(end) == 3:
+        hairpin.pinned_end = (float(end[0]), float(end[1]), float(end[2]))
+    return hairpin
+
+
+def segment_to_json(segment: Segment) -> dict[str, Any]:
+    if isinstance(segment, Hairpin):
+        return {"type": "hairpin", **hairpin_to_json(segment)}
+    if isinstance(segment, Line):
+        return {"type": "line", **curve_to_json(segment)}
+    return {"type": "curve", **curve_to_json(segment)}
+
+
+def segment_from_json(data: dict[str, Any]) -> Segment:
+    if data.get("type") == "hairpin":
+        return hairpin_from_json(data)
+    if data.get("type") == "line":
+        return line_from_json(data)
+    return curve_from_json(data)
+
+
 def motion_to_json(motion: Motion) -> dict[str, Any]:
     return {
         "g1_continuity": bool(motion.g1_continuity),
         "snap_to_previous": bool(motion.snap_to_previous),
         "start_speed": float(motion.start_speed),
         "end_speed": float(motion.end_speed),
-        "curves": [curve_to_json(c) for c in motion.curves],
+        "segments": [segment_to_json(s) for s in motion.segments],
     }
 
 
 def motion_from_json(data: dict[str, Any]) -> Motion:
-    curves = [curve_from_json(c) for c in data.get("curves", [])]
-    if not curves:
-        curves = [Curve()]
+    raw = data.get("segments")
+    if raw is None:
+        raw = data.get("curves", [])
+    segments = [segment_from_json(s) for s in raw]
+    if not segments:
+        segments = [Curve()]
     return Motion(
-        curves=curves,
+        segments=segments,
         g1_continuity=bool(data.get("g1_continuity", True)),
         snap_to_previous=bool(data.get("snap_to_previous", True)),
         end_speed=float(data.get("end_speed", 0.0)),
         start_speed=float(data.get("start_speed", 0.0)),
     )
+
+
+def anchor_to_json(anchor: Anchor) -> dict[str, Any]:
+    return {
+        "x": float(anchor.x),
+        "y": float(anchor.y),
+        "heading": float(anchor.heading),
+        "speed": float(anchor.speed),
+        "constrain_x": bool(anchor.constrain_x),
+        "constrain_y": bool(anchor.constrain_y),
+        "constrain_heading": bool(anchor.constrain_heading),
+        "constrain_speed": bool(anchor.constrain_speed),
+    }
+
+
+def anchor_from_json(data: dict[str, Any]) -> Anchor:
+    return Anchor(
+        x=clamp_field_coord(float(data.get("x", 22.0))),
+        y=clamp_field_coord(float(data.get("y", 22.0))),
+        heading=float(data.get("heading", 0.0)),
+        speed=float(data.get("speed", 0.0)),
+        constrain_x=bool(data.get("constrain_x", True)),
+        constrain_y=bool(data.get("constrain_y", True)),
+        constrain_heading=bool(data.get("constrain_heading", True)),
+        constrain_speed=bool(data.get("constrain_speed", False)),
+    )
+
+
+def optimized_path_to_json(path: OptimizedPath, *, include_profile: bool = True) -> dict[str, Any]:
+    payload = {
+        "anchors": [anchor_to_json(a) for a in path.anchors],
+        "solved": bool(path.solved),
+    }
+    if include_profile and path.solved and path.profile:
+        payload["profile"] = path.profile
+        payload["time"] = float(path.time)
+    return payload
+
+
+def optimized_path_from_json(data: dict[str, Any]) -> OptimizedPath:
+    anchors = [anchor_from_json(a) for a in data.get("anchors") or []]
+    path = OptimizedPath(anchors=anchors if len(anchors) >= 2 else None)
+    profile = data.get("profile")
+    if data.get("solved") and isinstance(profile, list) and profile:
+        path.profile = profile
+        path.time = float(data.get("time", profile[-1].get("t", 0.0)))
+        path.solved = True
+    return path
 
 
 def action_to_json(action, *, include_profile_time: bool = True) -> dict[str, Any]:
@@ -86,7 +199,7 @@ def action_to_json(action, *, include_profile_time: bool = True) -> dict[str, An
     Undo snapshots may keep it via ``include_profile_time=True``.
     """
     # Import locally to avoid a serialize ↔ actions import cycle at module load.
-    from actions import BreakpointAction, CodeAction, MotionAction, StartAction
+    from ui.action_items import BreakpointAction, CodeAction, MotionAction, OptimizedMotionAction, StartAction
 
     if isinstance(action, StartAction):
         return {
@@ -108,6 +221,17 @@ def action_to_json(action, *, include_profile_time: bool = True) -> dict[str, An
         if include_profile_time:
             payload["time"] = float(action.time)
         return payload
+    if isinstance(action, OptimizedMotionAction):
+        payload = {
+            "type": "optimized_motion",
+            "id": int(action.motion_id),
+            **optimized_path_to_json(action.path, include_profile=True),
+            "code": action.code,
+            "timeout": timeout_to_json(action.timeout),
+        }
+        if include_profile_time:
+            payload["time"] = float(action.time)
+        return payload
     if isinstance(action, CodeAction):
         return {
             "type": "action",
@@ -121,7 +245,13 @@ def action_to_json(action, *, include_profile_time: bool = True) -> dict[str, An
 
 
 def action_from_json(data: dict[str, Any]):
-    from actions import BreakpointAction, CodeAction, MotionAction, StartAction
+    from ui.action_items import (
+        BreakpointAction,
+        CodeAction,
+        MotionAction,
+        OptimizedMotionAction,
+        StartAction,
+    )
 
     kind = data.get("type")
     if kind == "start":
@@ -146,6 +276,16 @@ def action_from_json(data: dict[str, Any]):
         # Prefer recomputed profile time; keep serialized time only as fallback.
         if action.time <= 0 and "time" in data:
             action.time = float(data["time"])
+        return action
+    if kind == "optimized_motion":
+        if "id" not in data:
+            raise ValueError("Optimized motion requires numeric 'id'")
+        action = OptimizedMotionAction(
+            optimized_path_from_json(data),
+            int(data["id"]),
+            code=str(data.get("code") or ""),
+            timeout=timeout_from_json(data.get("timeout")),
+        )
         return action
     if kind == "action":
         return CodeAction(
@@ -180,7 +320,7 @@ def action_items_to_json(actions: list, *, include_profile_time: bool = True) ->
 
 def action_items_from_json(raw: list[dict[str, Any]]) -> list:
     """Inverse of ``action_items_to_json``: fresh actions with shared group objects."""
-    from actions import ActionGroup, StartAction
+    from ui.action_items import ActionGroup, StartAction
 
     groups: dict[Any, ActionGroup] = {}
     actions = []
@@ -209,17 +349,17 @@ def actions_to_json(actions: list, *, include_profile_time: bool = True) -> dict
 
 def actions_from_json(data: dict[str, Any] | None) -> list:
     if not data:
-        from actions import StartAction
+        from ui.action_items import StartAction
 
         return [StartAction()]
     raw = data.get("actions")
     if not isinstance(raw, list) or not raw:
-        from actions import StartAction
+        from ui.action_items import StartAction
 
         return [StartAction()]
     actions = action_items_from_json(raw)
     # Guarantee a Start action at index 0.
-    from actions import CodeAction, MotionAction, StartAction, normalize_groups
+    from ui.action_items import CodeAction, StartAction, is_driven_motion, normalize_groups
 
     if not actions or not isinstance(actions[0], StartAction):
         actions.insert(0, StartAction())
@@ -227,7 +367,7 @@ def actions_from_json(data: dict[str, Any] | None) -> list:
     motion_i = 0
     code_i = 0
     for action in actions:
-        if isinstance(action, MotionAction):
+        if is_driven_motion(action):
             motion_i += 1
             action.set_motion_id(motion_i)
         elif isinstance(action, CodeAction):
@@ -238,7 +378,7 @@ def actions_from_json(data: dict[str, Any] | None) -> list:
 
 
 def empty_actions_doc() -> dict[str, Any]:
-    from actions import StartAction
+    from ui.action_items import StartAction
 
     return actions_to_json([StartAction()], include_profile_time=False)
 

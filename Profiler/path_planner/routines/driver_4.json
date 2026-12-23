@@ -18,8 +18,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               11.7551,
@@ -47,18 +48,18 @@
       "group": {
         "id": 1,
         "name": "Grabbing wall pin",
-        "collapsed": true
+        "collapsed": false
       }
     },
     {
       "type": "action",
       "name": "Action 1",
-      "code": "robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(250)).await;",
+      "code": "robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(250)).await;\nrobot.chassis.turn(100.0, 0.0, 400.0).await;",
       "time": 250.0,
       "group": {
         "id": 1,
         "name": "Grabbing wall pin",
-        "collapsed": true
+        "collapsed": false
       }
     },
     {
@@ -68,8 +69,9 @@
       "snap_to_previous": true,
       "start_speed": 10.0,
       "end_speed": 70.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               17.792119354140098,
@@ -97,7 +99,7 @@
       "group": {
         "id": 1,
         "name": "Grabbing wall pin",
-        "collapsed": true
+        "collapsed": false
       }
     },
     {
@@ -108,7 +110,7 @@
       "group": {
         "id": 1,
         "name": "Grabbing wall pin",
-        "collapsed": true
+        "collapsed": false
       }
     },
     {
@@ -118,8 +120,9 @@
       "snap_to_previous": true,
       "start_speed": 30.0,
       "end_speed": 10.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               10.331805409125769,
@@ -142,6 +145,7 @@
           "reversed": false
         },
         {
+          "type": "curve",
           "points": [
             [
               11.48248994706583,
@@ -211,8 +215,9 @@
       "snap_to_previous": true,
       "start_speed": 10.0,
       "end_speed": 25.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               2.178069503600132,
@@ -261,8 +266,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               23.293994915973506,
@@ -311,8 +317,9 @@
       "snap_to_previous": true,
       "start_speed": 10.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               28.632714155775655,
@@ -335,6 +342,7 @@
           "reversed": true
         },
         {
+          "type": "curve",
           "points": [
             [
               37.4190439019607,
@@ -372,8 +380,9 @@
       "snap_to_previous": true,
       "start_speed": 10.0,
       "end_speed": 20.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               42.13609450619031,
@@ -422,8 +431,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               30.563780217148953,
@@ -472,8 +482,9 @@
       "snap_to_previous": true,
       "start_speed": 10.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               38.48588533934875,
@@ -496,6 +507,7 @@
           "reversed": true
         },
         {
+          "type": "curve",
           "points": [
             [
               32.03869738813244,
@@ -544,8 +556,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               27.907395686856567,

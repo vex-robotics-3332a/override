@@ -1,19 +1,15 @@
-import sys
-from pathlib import Path
+import bootstrap  # noqa: F401  (must run before the Profiler-level imports below)
 
 import flet as ft
 
 import keys
-from actions import CanvasCurve, RobotAction
-from render import FieldCanvas
-from sidebar import MODE_VISUALIZE, Sidebar
-from theme import apply_page_theme
-
-_parent = Path(__file__).resolve().parent.parent
-if str(_parent) not in sys.path:
-    sys.path.insert(0, str(_parent))
-
 from settings import field_image_for_background, get_field_background
+from theme import apply_page_theme
+from ui.action_items import CanvasAnchor, CanvasSegment, OptimizedMotionAction, RobotAction
+from ui.charts import VelocityCharts
+from ui.field import FieldCanvas
+from ui.modes import MODE_VISUALIZE
+from ui.sidebar import Sidebar
 
 
 def main(page: ft.Page):
@@ -24,23 +20,31 @@ def main(page: ft.Page):
     def refresh_scene():
         action_list = sidebar.action_list
         start = action_list.start_action()
-        curves = []
+        segments = []
+        optimized = []
         for motion_action in action_list.motion_actions():
-            dimmed = action_list.motion_dimmed(motion_action)
-            for i, _ in enumerate(motion_action.motion.curves):
-                selected = action_list.curve_selected(motion_action, i)
-                canvas_curve = CanvasCurve(motion_action, i)
-                canvas_curve.dimmed = dimmed
-                curves.append((canvas_curve, selected))
+            if isinstance(motion_action, OptimizedMotionAction):
+                selected = action_list.selected is motion_action or (
+                    action_list._selected_anchor is not None
+                    and action_list._selected_anchor[0] is motion_action
+                )
+                optimized.append((motion_action, selected or motion_action in action_list._multi))
+                continue
+            for i, _ in enumerate(motion_action.motion.segments):
+                canvas_segment = CanvasSegment(motion_action, i)
+                canvas_segment.emphasis = action_list.segment_emphasis(motion_action, i)
+                segments.append((canvas_segment, action_list.segment_selected(motion_action, i)))
         field.set_scene(
             start.end_pose(),
-            curves,
+            segments,
             start_action=start,
             start_selected=(action_list.selected is start),
             robot_specs=sidebar.robot_specs,
             robot_image=sidebar.robot_image,
             body_opacity=sidebar.body_opacity,
+            optimized=optimized,
         )
+        action_list.emit_charts()
 
     def on_playback_pose(pose):
         field.set_playback_pose(pose)
@@ -72,18 +76,26 @@ def main(page: ft.Page):
     def on_field_background_change(key: str):
         field.set_field_image(field_image_for_background(key))
 
-    def on_canvas_action_select(target: RobotAction | CanvasCurve):
+    def on_canvas_action_select(target: RobotAction | CanvasSegment):
         if sidebar.mode == MODE_VISUALIZE:
             return
         action_list = sidebar.action_list
         action_list.focus_keys()
-        if isinstance(target, CanvasCurve):
-            action_list.select_curve(target.motion_action, target.curve_index)
+        if isinstance(target, CanvasSegment):
+            action_list.select_segment(target.motion_action, target.segment_index)
+        elif isinstance(target, CanvasAnchor):
+            action_list.select_anchor(target.action, target.index)
+        elif isinstance(target, OptimizedMotionAction):
+            action_list.select(target)
         else:
             action_list.select(target)
 
     def on_canvas_point_drag(target, point_index, x, y):
         if sidebar.mode == MODE_VISUALIZE:
+            return
+        if isinstance(target, CanvasAnchor):
+            target.action.path.set_anchor_xy(target.index, x, y)
+            target.action.recompute_profile()
             return
         sidebar.action_list.apply_live_g1(target, point_index)
 
@@ -121,14 +133,18 @@ def main(page: ft.Page):
 
     field = FieldCanvas(
         field_image_for_background(get_field_background()),
-        on_click=lambda x, y: print(f"tapped field: ({x:.1f}, {y:.1f}) in"),
+        on_click=lambda x, y: sidebar.action_list.on_field_click(x, y),
         on_motion_select=on_canvas_action_select,
         on_point_drag=on_canvas_point_drag,
         on_point_drag_end=on_canvas_point_drag_end,
     )
 
+    charts = VelocityCharts()
+    field.on_width_change = charts.set_width
+
     sidebar = Sidebar(page, on_scene_change=refresh_scene)
     sidebar.on_playback_pose = on_playback_pose
+    sidebar.on_charts = charts.show
     sidebar.on_visualize_frame = on_visualize_frame
     sidebar.on_capture_overlay = on_capture_overlay
     sidebar.on_pose_visibility = on_pose_visibility
@@ -156,7 +172,16 @@ def main(page: ft.Page):
                     expand=True,
                     spacing=0,
                     vertical_alignment=ft.CrossAxisAlignment.STRETCH,
-                    controls=[field.control, sidebar.control],
+                    controls=[
+                        ft.Column(
+                            spacing=0,
+                            controls=[
+                                ft.Container(expand=True, content=field.control),
+                                charts.control,
+                            ],
+                        ),
+                        sidebar.control,
+                    ],
                 ),
             ),
         )

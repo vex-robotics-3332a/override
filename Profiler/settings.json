@@ -1,11 +1,12 @@
 {
   "robot": {
     "max_speed": 64.6306038,
-    "max_accel": 80.0,
+    "max_accel": 170.0,
+    "max_angular_speed": 11.240105,
+    "max_angular_accel": 30.0,
     "track_width": 11.5,
     "length": 15.5,
     "width": 13.5,
-    "accel_curvature_gain": 2.0,
     "turn_offset_x": 2.0,
     "turn_offset_y": 0.0
   },

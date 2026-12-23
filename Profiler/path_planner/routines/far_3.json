@@ -18,8 +18,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               46.3416,
@@ -53,7 +54,7 @@
     {
       "type": "action",
       "name": "Action 1",
-      "code": "robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(500)).await;",
+      "code": "robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(500)).await;\nrobot.chassis.turn(100.0, 90.0, 400.0).await;",
       "time": 0.0,
       "group": {
         "id": 1,
@@ -68,8 +69,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 70.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               46.38867309065189,
@@ -118,8 +120,9 @@
       "snap_to_previous": true,
       "start_speed": 30.0,
       "end_speed": 10.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               46.33899564354503,
@@ -142,6 +145,7 @@
           "reversed": false
         },
         {
+          "type": "curve",
           "points": [
             [
               58.70887745196134,
@@ -211,8 +215,9 @@
       "snap_to_previous": true,
       "start_speed": 20.0,
       "end_speed": 20.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               70.03868754124838,
@@ -251,8 +256,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               85.547586789661,
@@ -285,8 +291,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 10.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               71.87037813685639,
@@ -309,6 +316,7 @@
           "reversed": true
         },
         {
+          "type": "curve",
           "points": [
             [
               82.9015285294524,
@@ -337,7 +345,7 @@
     {
       "type": "action",
       "name": "Action 6",
-      "code": "robot.chassis.drive_raw_v(-10.0, -12.0, Duration::from_millis(300)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(200)).await;\nrobot.chassis.drive_raw_v(7.0, 7.0, Duration::from_millis(400)).await;\nrobot.chassis.turn_with_conditions(100.0, 15.0, 35.0, true, 1400.0, \"none\").await;\n",
+      "code": "robot.chassis.drive_raw_v(-10.0, -12.0, Duration::from_millis(300)).await;\nrobot.lift.claw_close();\nrobot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(200)).await;\nrobot.chassis.turn_with_conditions(100.0, 15.0, 35.0, true, 1400.0, \"none\").await;\n",
       "time": 0.0
     },
     {
@@ -347,16 +355,17 @@
       "snap_to_previous": false,
       "start_speed": 20.0,
       "end_speed": 20.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
-              87.36015993471649,
-              16.831749912330082
+              88.16993957703927,
+              13.728474320241673
             ],
             [
-              74.38601950926636,
-              19.470997900048573
+              74.15502265861028,
+              18.712802114803623
             ],
             [
               70.31750688860177,

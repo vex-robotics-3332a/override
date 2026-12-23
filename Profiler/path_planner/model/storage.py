@@ -7,9 +7,10 @@ import re
 from pathlib import Path
 from typing import Any
 
-from serialize import routine_from_disk_json, routine_to_disk_json
+from model.serialize import routine_from_disk_json, routine_to_disk_json
 
-ROUTINES_DIR = Path(__file__).resolve().parent / "routines"
+PLANNER_DIR = Path(__file__).resolve().parent.parent
+ROUTINES_DIR = PLANNER_DIR / "routines"
 INDEX_NAME = "_index.json"
 AUTOSAVE_DELAY_S = 0.8
 

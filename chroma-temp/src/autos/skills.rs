@@ -29,6 +29,7 @@ pub async fn run(robot: &mut Robot) {
 
 	// Action 1
 	robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(250)).await;
+	robot.chassis.turn(100.0, 0.0, 400.0).await;
 
 	// Motion 2
 	let mut motion2 = MotionProfile::new("skills/motion2.json");

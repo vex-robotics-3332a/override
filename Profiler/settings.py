@@ -11,14 +11,15 @@ SETTINGS_PATH = Path(__file__).resolve().parent / "settings.json"
 ROBOT_IMAGE_DIR = SETTINGS_PATH.parent
 
 _DEFAULT_ROBOT = {
+    # Linear channel: free speed (in/s) and stall accel (in/s²) of the first-order model.
     "max_speed": 76.38162268,
     "max_accel": 100.0,
+    # Angular channel: spin free speed (rad/s) and spin stall accel (rad/s²).
+    "max_angular_speed": 13.28376047,
+    "max_angular_accel": 17.39130435,
     "track_width": 11.5,
     "length": 18.0,
     "width": 18.0,
-    # Scales accel with curvature: a = a_max / (1 + gain*|κ|*track/2).
-    # 0 = ignore curvature; 1 ≈ wheel force split; >1 adds rotational inertia.
-    "accel_curvature_gain": 1.0,
     # Turning center relative to the body's geometric center, in the robot frame
     # (+X forward along heading, +Y to the robot's left), inches.
     "turn_offset_x": 0.0,
@@ -41,10 +42,17 @@ _FIELD_BACKGROUNDS = {
 
 def _merge_robot(raw: dict | None) -> dict:
     robot = deepcopy(_DEFAULT_ROBOT)
-    if isinstance(raw, dict):
-        for key in _DEFAULT_ROBOT:
-            if key in raw:
-                robot[key] = float(raw[key])
+    raw = raw if isinstance(raw, dict) else {}
+    for key in _DEFAULT_ROBOT:
+        if key in raw:
+            robot[key] = float(raw[key])
+    # Older files derived the angular limits from track width and a curvature gain.
+    half_track = robot["track_width"] / 2.0
+    if "max_angular_speed" not in raw:
+        robot["max_angular_speed"] = robot["max_speed"] / half_track
+    if "max_angular_accel" not in raw:
+        gain = float(raw.get("accel_curvature_gain", 1.0))
+        robot["max_angular_accel"] = robot["max_accel"] / ((gain if gain > 0 else 1.0) * half_track)
     return robot
 
 

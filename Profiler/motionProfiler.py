@@ -16,17 +16,26 @@ def wrap_angle(a):
 
 
 class Robot:
-    def __init__(self, max_speed, max_accel, track_width, accel_curvature_gain: float = 1.0):
-        self.max_speed = max_speed  # in/s — free speed / first-order asymptote
-        self.track_width = track_width  # in
-        self.max_acceleration = max_accel  # in/s^2 — stall accel a0
-        self.accel_curvature_gain = float(accel_curvature_gain)
+    """First-order drive limits, split into a linear and an angular channel.
+
+    Both channels draw on the same wheels, so along a path they share them:
+    |v|/max_speed + |ω|/max_angular_speed <= 1, and likewise for the stall accelerations.
+    """
+
+    def __init__(self, max_speed, max_accel, max_angular_speed, max_angular_accel):
+        self.max_speed = float(max_speed)  # in/s — linear free speed / first-order asymptote
+        self.max_acceleration = float(max_accel)  # in/s^2 — linear stall accel a0
+        self.max_angular_speed = float(max_angular_speed)  # rad/s — spin free speed
+        self.max_angular_accel = float(max_angular_accel)  # rad/s^2 — spin stall accel
 
     @property
     def tau(self) -> float:
         """First-order time constant τ = v_max / a0 (seconds)."""
-        a0 = max(float(self.max_acceleration), 1e-9)
-        return float(self.max_speed) / a0
+        return self.time_constant(self.max_acceleration)
+
+    def time_constant(self, accel: float) -> float:
+        """τ = v_max / a for a first-order motor whose stall accel is ``accel``."""
+        return float(self.max_speed) / max(float(accel), 1e-9)
 
 
 def robot_from_settings() -> Robot:
@@ -35,8 +44,8 @@ def robot_from_settings() -> Robot:
     return Robot(
         specs["max_speed"],
         specs["max_accel"],
-        specs["track_width"],
-        specs.get("accel_curvature_gain", 1.0),
+        specs["max_angular_speed"],
+        specs["max_angular_accel"],
     )
 
 
@@ -128,18 +137,20 @@ class MotionProfile:
         self.end_speed = max(0.0, float(end_speed))
     
     def get_max_angular(self, curvature):
-        return self.robot.max_speed/(abs(curvature) * self.robot.track_width/2 + 1)
+        """Top linear speed on curvature κ: v/v_max + |κ|v/ω_max = 1."""
+        robot = self.robot
+        return robot.max_speed / (abs(curvature) * robot.max_speed / robot.max_angular_speed + 1)
 
     def accel_cap(self, curvature: float) -> float:
-        """Stall accel a0 scaled by curvature: a0 / (1 + gain*|κ|*track/2)."""
-        gain = max(0.0, float(getattr(self.robot, "accel_curvature_gain", 0.0)))
-        return self.robot.max_acceleration / (
-            1.0 + gain * abs(curvature) * self.robot.track_width / 2.0
+        """Linear stall accel on curvature κ: a/a0 + |κ|a/α0 = 1."""
+        robot = self.robot
+        return robot.max_acceleration / (
+            1.0 + abs(curvature) * robot.max_acceleration / robot.max_angular_accel
         )
 
     def tau_for_accel(self, a0: float) -> float:
         """τ = v_max / a0 for the local (curvature-scaled) stall accel."""
-        return self.robot.max_speed / max(float(a0), 1e-9)
+        return self.robot.time_constant(a0)
 
     def _speed_cap(self, max_speed_pct: float) -> float:
         return self.robot.max_speed * max_speed_pct / 100
@@ -249,6 +260,7 @@ class MotionProfile:
                     "point": (point[0], point[1], curve.tangent_angle_at_t(0)),
                     "curvature": curve.curvature_at_t(0),
                     "max_speed": self.max_speeds[curve_index],
+                    "curve": curve_index,
                 })
                 continue
             t_step = oversample_resolution / length
@@ -260,6 +272,7 @@ class MotionProfile:
                     "point": (point[0], point[1], curve.tangent_angle_at_t(t)),
                     "curvature": curvature,
                     "max_speed": self.max_speeds[curve_index],
+                    "curve": curve_index,
                 })
                 t += t_step
         
@@ -280,6 +293,7 @@ class MotionProfile:
             "point": (end_point[0], end_point[1], end_curve.tangent_angle_at_t(1)),
             "curvature": end_curve.curvature_at_t(1),
             "max_speed": self.max_speeds[-1],
+            "curve": len(self.curves) - 1,
         })
 
         return self.points
@@ -388,6 +402,20 @@ class MotionProfile:
     @property
     def duration_ms(self) -> float:
         return float(self.profile[-1]["t"]) if self.profile else 0.0
+
+    def curve_spans_ms(self) -> list[tuple[float, float]]:
+        """(start, end) time of each curve within the built profile."""
+        first_t: list[float | None] = [None] * len(self.curves)
+        for point, sample in zip(self.points, self.profile):
+            index = point["curve"]
+            if first_t[index] is None:
+                first_t[index] = float(sample["t"])
+        starts = []
+        for index, t in enumerate(first_t):
+            previous = starts[-1] if starts else 0.0
+            starts.append(0.0 if index == 0 else max(previous, t if t is not None else previous))
+        ends = starts[1:] + [self.duration_ms]
+        return list(zip(starts, ends))
     
     def generate_profile(self, output_path):
         self.build_profile()
@@ -459,6 +487,32 @@ def compute_motion_profile(
     return profile, motion_profile.duration_ms
 
 
+def build_motion_profile(
+    curves: list[list[tuple[float, float]]],
+    max_speeds: list[float],
+    *,
+    reverse: bool,
+    robot: Robot,
+    start_speed: float,
+    end_speed: float,
+    name: str = "motion",
+    resolution: float = DEFAULT_RESOLUTION,
+) -> MotionProfile:
+    """Like ``compute_motion_profile`` but returns the built ``MotionProfile`` (profile, spans, duration)."""
+    motion_profile = MotionProfile(
+        robot,
+        name,
+        [CubicBezier(points) for points in curves],
+        resolution,
+        max_speeds,
+        reverse,
+        end_speed,
+        start_speed,
+    )
+    motion_profile.build_profile()
+    return motion_profile
+
+
 if __name__ == "__main__":
     motionProfile = MotionProfile(
         robot_from_settings(),
@@ -468,16 +522,5 @@ if __name__ == "__main__":
         100,
     )
     motionProfile.generate_profile("~/code/vex/vid-stuffs/profiles")
-
-    # prev_t = motionProfile.profile[0]["t"]
-    # diffs = []
-
-    # for point_i in range(1, len(motionProfile.profile)):
-    #     point_time = motionProfile.profile[point_i]["t"]
-    #     print(point_time)
-    #     diffs.append(point_time - prev_t)
-    #     prev_t = point_time
-
-    # print(sum(diffs)/len(diffs))
 
 

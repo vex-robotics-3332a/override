@@ -8,21 +8,14 @@ the robot frame: +X forward, +Y left, inches from the body's center.
 from __future__ import annotations
 
 import io
-import sys
 from dataclasses import dataclass, field, replace
 from math import cos, radians, sin
-from pathlib import Path
 
 import flet as ft
 import flet.canvas as cv
 
-_parent = Path(__file__).resolve().parent.parent
-if str(_parent) not in sys.path:
-    sys.path.insert(0, str(_parent))
-
+from model.robot import RobotSpecs
 from settings import ROBOT_IMAGE_DIR, get_robot_image, save_robot_image
-
-from robot import RobotSpecs
 
 IMAGE_FILE = "robot_image.png"
 # Longest side kept after import; plenty for a robot a few hundred px wide.
@@ -238,7 +231,7 @@ class RobotImageEditor:
     # --- layout ---------------------------------------------------------
 
     def _build_details(self):
-        from actions import _num_field
+        from ui.widgets import num_field
 
         self._upload_label.value = "Replace image" if self.image else "Upload image"
         self._tools.visible = self.image is not None
@@ -259,7 +252,7 @@ class RobotImageEditor:
 
         def num(label: str, attr: str) -> ft.Control:
             apply, commit = setter(attr)
-            f = _num_field(label, round(getattr(self.image, attr), 2), apply, width=None, on_commit=commit)
+            f = num_field(label, round(getattr(self.image, attr), 2), apply, width=None, on_commit=commit)
             self._fields[attr] = f
             return ft.Container(expand=True, content=f)
 
@@ -365,10 +358,10 @@ class RobotImageEditor:
 
     def _sync_fields(self):
         """Push values changed by dragging / buttons into the number fields."""
-        from actions import _format_num
+        from ui.widgets import format_num
 
         for attr, f in self._fields.items():
-            f.value = _format_num(round(getattr(self.image, attr), 2))
+            f.value = format_num(round(getattr(self.image, attr), 2))
             if _mounted(f):
                 f.update()
 

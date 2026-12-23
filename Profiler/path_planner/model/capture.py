@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from playback import Timeline
+from model.playback import Timeline
 
 REQUIRED_COLUMNS = ("timestamp", "x", "y", "heading")
 

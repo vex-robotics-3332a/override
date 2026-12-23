@@ -29,6 +29,7 @@ pub async fn run(robot: &mut Robot) {
 
 	// Action 1
 	robot.chassis.drive_raw_v(4.5, 4.5, Duration::from_millis(500)).await;
+	robot.chassis.turn(100.0, 90.0, 400.0).await;
 
 	// Motion 2
 	let mut motion2 = MotionProfile::new("far_3/motion2.json");
@@ -84,7 +85,6 @@ pub async fn run(robot: &mut Robot) {
 	robot.chassis.drive_raw_v(-10.0, -12.0, Duration::from_millis(300)).await;
 	robot.lift.claw_close();
 	robot.chassis.drive_raw_v(-12.0, -12.0, Duration::from_millis(200)).await;
-	robot.chassis.drive_raw_v(7.0, 7.0, Duration::from_millis(400)).await;
 	robot.chassis.turn_with_conditions(100.0, 15.0, 35.0, true, 1400.0, "none").await;
 
 	// Motion 7

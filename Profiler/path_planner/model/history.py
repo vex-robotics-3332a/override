@@ -27,7 +27,7 @@ class ActionHistory:
         *,
         max_depth: int = DEFAULT_MAX_DEPTH,
     ):
-        from serialize import empty_actions_doc
+        from model.serialize import empty_actions_doc
 
         self.max_depth = max(1, int(max_depth))
         self.current: dict[str, Any] = copy.deepcopy(current or empty_actions_doc())
@@ -88,7 +88,7 @@ class ActionHistory:
 
     @classmethod
     def from_json(cls, data: dict[str, Any] | None, *, max_depth: int = DEFAULT_MAX_DEPTH) -> "ActionHistory":
-        from serialize import empty_actions_doc
+        from model.serialize import empty_actions_doc
 
         hist = cls(max_depth=max_depth)
         if not data:

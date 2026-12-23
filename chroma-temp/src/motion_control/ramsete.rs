@@ -198,21 +198,7 @@ impl Chassis {
             let corrected_lv = lv * error_pose.heading.cos() + k * error_pose.x;
             let corrected_av = av + k * e3 + beta * lv * sinc(e3) * error_pose.y;
 
-            // Differential-drive kinematics: convert body-frame linear/angular
-            // velocity (and acceleration) into per-wheel values. av * track_width/2
-            let mut left_velocity = dt.to_pct_speed(corrected_lv - corrected_av * dt.track_width / 2.0);
-            let mut right_velocity = dt.to_pct_speed(corrected_lv + corrected_av * dt.track_width / 2.0);
-
-            // to_pct_speed is a linear scaling, so it maps in/s^2 -> %/s the same
-            // way it maps in/s -> %.
-            let left_accel = dt.to_pct_speed(la - aa * dt.track_width / 2.0);
-            let right_accel = dt.to_pct_speed(la + aa * dt.track_width / 2.0);
-
-            (left_velocity, right_velocity) = dt.desaturate(left_velocity, right_velocity);
-            let (left_accel, right_accel) = dt.desaturate(left_accel, right_accel);
-
-            dt.left_side.spin(left_velocity, left_accel);
-            dt.right_side.spin(right_velocity, right_accel);
+            dt.drive_at(corrected_lv, corrected_av, la, aa);
 
             // Only arm the distance exit after leaving the end zone, so paths that end where they start don't exit immediately.
             let near_end = profile.distance_to_end(pose.x, pose.y) < self.config.exit_range;

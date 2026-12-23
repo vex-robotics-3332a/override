@@ -55,9 +55,9 @@
   "show_mcl": true,
   "show_odom": false,
   "start_pose": {
-    "heading": 90.0,
-    "x": 46.34,
-    "y": 11.75
+    "heading": 0.0,
+    "x": 11.76,
+    "y": 46.34
   },
   "tracking_forward": 2.0,
   "turn_speed_deg": 90.0,

@@ -29,8 +29,9 @@
       "snap_to_previous": true,
       "start_speed": 20.0,
       "end_speed": 20.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               66.8987,
@@ -90,8 +91,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               53.6686610259823,
@@ -140,8 +142,9 @@
       "snap_to_previous": true,
       "start_speed": 20.0,
       "end_speed": 20.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               66.38159210051714,
@@ -164,6 +167,7 @@
           "reversed": true
         },
         {
+          "type": "curve",
           "points": [
             [
               57.88563589645955,
@@ -223,8 +227,9 @@
       "snap_to_previous": false,
       "start_speed": 10.0,
       "end_speed": 15.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               50.57562254352965,
@@ -262,8 +267,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               73.63958974022631,
@@ -312,8 +318,9 @@
       "snap_to_previous": true,
       "start_speed": 20.0,
       "end_speed": 20.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               55.2439828384272,
@@ -373,8 +380,9 @@
       "snap_to_previous": true,
       "start_speed": 15.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               62.1771470059348,
@@ -397,6 +405,7 @@
           "reversed": true
         },
         {
+          "type": "curve",
           "points": [
             [
               57.18140438674784,
@@ -445,8 +454,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 20.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               47.84985719614414,
@@ -495,8 +505,9 @@
       "snap_to_previous": true,
       "start_speed": 20.0,
       "end_speed": 10.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               43.520846473260015,
@@ -534,8 +545,9 @@
       "snap_to_previous": true,
       "start_speed": 0.0,
       "end_speed": 0.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               46.306914066232196,
@@ -558,6 +570,7 @@
           "reversed": true
         },
         {
+          "type": "curve",
           "points": [
             [
               31.630537648929817,
@@ -606,8 +619,9 @@
       "snap_to_previous": true,
       "start_speed": 10.0,
       "end_speed": 20.0,
-      "curves": [
+      "segments": [
         {
+          "type": "curve",
           "points": [
             [
               25.921059629069305,

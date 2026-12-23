@@ -174,6 +174,29 @@ impl Drivetrain {
         ins / max * 100.0
     }
 
+    // interprets unicycle commands (linear velocity + angular velocity) to left right velocities
+    pub fn drive_at(&mut self, 
+        linear_velocity: f64, 
+        angular_velocity: f64,
+        linear_acceleration: f64,
+        angular_acceleration: f64) {
+
+        let left_velocity = self.to_pct_speed(linear_velocity - angular_velocity * self.track_width / 2.0);
+        let right_velocity = self.to_pct_speed(linear_velocity + angular_velocity * self.track_width / 2.0);
+
+        // to_pct_speed is a linear scaling, so it maps in/s^2 -> %/s the same
+        // way it maps in/s -> %.
+        let left_accel = self.to_pct_speed(linear_acceleration - angular_acceleration * self.track_width / 2.0);
+        let right_accel = self.to_pct_speed(linear_acceleration + angular_acceleration * self.track_width / 2.0);
+
+        // Slowing the velocities by `scale` stretches the trajectory in time by the same factor,
+        // so the accelerations follow it rather than being capped on their own.
+        let scale = self.desaturation_scale(left_velocity, right_velocity);
+
+        self.left_side.spin(left_velocity / scale, left_accel / scale);
+        self.right_side.spin(right_velocity / scale, right_accel / scale);
+    }
+
     pub fn set_brake_mode(&mut self, brake_mode: BrakeMode) {
         self.left_side.brake_mode = brake_mode;
         self.right_side.brake_mode = brake_mode;
@@ -189,9 +212,9 @@ impl Drivetrain {
         self.right_side.tick_vel();
     }
 
-    pub fn desaturate(&self, left_pct: f64, right_pct: f64) -> (f64, f64) {
-        let scale = left_pct.abs().max(right_pct.abs()).max(100.0) / 100.0;
-        (left_pct / scale, right_pct / scale)
+    /// Factor that brings the faster side down to 100% while keeping the left/right ratio; 1.0 when neither is over.
+    pub fn desaturation_scale(&self, left_pct: f64, right_pct: f64) -> f64 {
+        left_pct.abs().max(right_pct.abs()).max(100.0) / 100.0
     }
 
     pub async fn run_vel_ticking(dt: Rc<Mutex<Drivetrain>>) {

@@ -1,13 +1,22 @@
+from dataclasses import dataclass
 from math import cos, exp, hypot, radians, sin
 
 import flet as ft
 import flet.canvas as cv
 
 import keys
-from actions import CanvasCurve
-from motion import FIELD_SIZE_IN, WALL_THICKNESS_IN, clamp_field_coord, clamp_field_point
-from robot import RobotSpecs, get_robot_specs
-from robot_image import RobotImage, image_box, new_image_control, place_image
+from model.motion import FIELD_SIZE_IN, WALL_THICKNESS_IN, Hairpin, Line
+from model.robot import RobotSpecs, get_robot_specs
+from ui.action_items import (
+    EMPHASIS_FADED,
+    EMPHASIS_NORMAL,
+    EMPHASIS_SELECTED,
+    CanvasAnchor,
+    CanvasSegment,
+    OptimizedMotionAction,
+)
+from ui.robot_image import RobotImage, image_box, new_image_control, place_image
+from ui.widgets import is_mounted
 
 # Max distance (inches) from a tap to a bezier sample to count as a hit.
 HIT_THRESHOLD_IN = 2.5
@@ -24,8 +33,23 @@ POINT_COLORS = (
 )
 POINT_RADIUS_PX = 8.0
 
-# Curves of motions outside the current selection.
-DIMMED_CURVE_OPACITY = 0.6
+PATH_COLOR = "#FFFFFF"
+GLOW_BLUR_SIGMA = 4.0
+
+
+@dataclass(frozen=True)
+class PathStyle:
+    width: float
+    opacity: float
+    glow_width: float = 0.0
+    glow_opacity: float = 0.0
+
+
+PATH_STYLES = {
+    EMPHASIS_SELECTED: PathStyle(width=3.5, opacity=1.0, glow_width=12.0, glow_opacity=0.55),
+    EMPHASIS_NORMAL: PathStyle(width=2.5, opacity=0.85, glow_width=9.0, glow_opacity=0.18),
+    EMPHASIS_FADED: PathStyle(width=2.0, opacity=0.3),
+}
 
 MAX_ZOOM = 6.0
 # Zoom factor per pixel of vertical scroll.
@@ -35,13 +59,6 @@ ZOOM_PER_SCROLL_PX = 0.0015
 DESIRED_ROBOT_COLOR = "#3B82F6"  # blue — planned / routine pose
 ACTUAL_ROBOT_COLOR = "#F97316"  # orange — captured pose
 ACTUAL_PATH_COLOR = "#FB923C"
-
-
-def _is_mounted(control) -> bool:
-    try:
-        return control.page is not None
-    except RuntimeError:
-        return False
 
 
 class FieldCanvas:
@@ -60,12 +77,16 @@ class FieldCanvas:
         self.on_motion_select = on_motion_select
         self.on_point_drag = on_point_drag
         self.on_point_drag_end = on_point_drag_end
+        # Called with the field's outer width (canvas plus padding) when it changes.
+        self.on_width_change = None
+        self._padding = padding
 
         self._size = 0.0
         self._start_pose: tuple[float, float, float] | None = None
         self._start_action = None
         self._start_selected = False
-        self._curves: list[tuple[CanvasCurve, bool]] = []
+        self._segments: list[tuple[CanvasSegment, bool]] = []
+        self._optimized: list[tuple[OptimizedMotionAction, bool]] = []
         self._robot_specs: RobotSpecs = get_robot_specs().copy()
         self._robot_image: RobotImage | None = None
         self._body_opacity = 1.0
@@ -170,7 +191,7 @@ class FieldCanvas:
         if self._field_image.src == field_image:
             return
         self._field_image.src = field_image
-        if _is_mounted(self._field_image):
+        if is_mounted(self._field_image):
             self._field_image.update()
 
     # --- coordinate conversion ------------------------------------------
@@ -231,7 +252,7 @@ class FieldCanvas:
         self._zoom_label.value = f"{round(self._zoom * 100)}%"
         self._zoom_badge.visible = zoomed
         for c in (img, self._zoom_badge):
-            if _is_mounted(c):
+            if is_mounted(c):
                 c.update()
         self._render()
 
@@ -243,19 +264,21 @@ class FieldCanvas:
     def set_scene(
         self,
         start_pose,
-        curves: list[tuple[CanvasCurve, bool]],
+        segments: list[tuple[CanvasSegment, bool]],
         start_action=None,
         start_selected: bool = False,
         robot_specs: RobotSpecs | None = None,
         robot_image: RobotImage | None = None,
         body_opacity: float = 1.0,
+        optimized: list[tuple[OptimizedMotionAction, bool]] | None = None,
     ):
         self._start_pose = start_pose
         self._robot_image = robot_image
         self._body_opacity = body_opacity
         self._start_action = start_action
         self._start_selected = start_selected
-        self._curves = list(curves)
+        self._segments = list(segments)
+        self._optimized = list(optimized or [])
         if robot_specs is not None:
             self._robot_specs = robot_specs.copy()
         self._render()
@@ -338,17 +361,38 @@ class FieldCanvas:
             self._show_actual = bool(actual)
         self._render()
 
-    def find_curve_at(self, field_x: float, field_y: float):
+    def find_segment_at(self, field_x: float, field_y: float):
         best = None
         # Same on-screen reach at any zoom.
         best_d2 = (HIT_THRESHOLD_IN / self._zoom) ** 2
-        for canvas_curve, _ in self._curves:
-            for px, py in canvas_curve.curve.sample(60):
+        for canvas_segment, _ in self._segments:
+            for px, py in canvas_segment.segment.sample(60):
                 d2 = (px - field_x) ** 2 + (py - field_y) ** 2
                 if d2 < best_d2:
                     best_d2 = d2
-                    best = canvas_curve
+                    best = canvas_segment
+        for action, _ in self._optimized:
+            for px, py in action.path.hit_points():
+                d2 = (px - field_x) ** 2 + (py - field_y) ** 2
+                if d2 < best_d2:
+                    best_d2 = d2
+                    best = action
         return best
+
+    def _selected_unsolved_optimized(self) -> OptimizedMotionAction | None:
+        for action, selected in self._optimized:
+            if selected and not action.path.solved:
+                return action
+        return None
+
+    def _near_optimized_line(self, action: OptimizedMotionAction, field_x: float, field_y: float) -> bool:
+        reach = HIT_THRESHOLD_IN / max(self._zoom, 1e-6)
+        reach2 = reach * reach
+        for px, py in action.path.hit_points():
+            if (px - field_x) ** 2 + (py - field_y) ** 2 <= reach2:
+                return True
+        _, x, y = action.path.nearest_insert(field_x, field_y)
+        return (x - field_x) ** 2 + (y - field_y) ** 2 <= reach2
 
     def find_start_at(self, screen_x: float, screen_y: float) -> bool:
         if self._start_pose is None:
@@ -366,20 +410,32 @@ class FieldCanvas:
             if hypot(screen_x - px, screen_y - py) <= POINT_HIT_RADIUS_PX:
                 return self._start_action, 0
 
-        for canvas_curve, selected in self._curves:
-            if not selected:
+        for canvas_segment, selected in self._segments:
+            if not selected or canvas_segment.is_hairpin:
                 continue
-            for i, point in enumerate(canvas_curve.curve.points):
+            handles = (0, 3) if isinstance(canvas_segment.segment, Line) else range(len(canvas_segment.segment.points))
+            for i in handles:
+                point = canvas_segment.segment.points[i]
                 px, py = self.field_to_screen(*point)
                 if hypot(screen_x - px, screen_y - py) <= POINT_HIT_RADIUS_PX:
-                    return canvas_curve, i
+                    return canvas_segment, i
+        for action, selected in self._optimized:
+            if not selected:
+                continue
+            for i, anchor in enumerate(action.path.anchors):
+                if i == 0:
+                    continue
+                px, py = self.field_to_screen(anchor.x, anchor.y)
+                if hypot(screen_x - px, screen_y - py) <= POINT_RADIUS_PX + 2.0:
+                    return CanvasAnchor(action, i), i
         return None
 
     def clear(self):
         self._start_pose = None
         self._start_action = None
         self._start_selected = False
-        self._curves = []
+        self._segments = []
+        self._optimized = []
         self._drag_state = None
         self._render()
 
@@ -418,10 +474,16 @@ class FieldCanvas:
         handles = []
         robot_poses = []
 
-        for canvas_curve, selected in self._curves:
-            shapes.extend(self._curve_shapes(canvas_curve, selected))
+        # Glowing segments go last so they sit above faded ones.
+        ordered = sorted(self._segments, key=lambda item: item[0].emphasis == EMPHASIS_SELECTED)
+        for canvas_segment, selected in ordered:
+            shapes.extend(self._segment_shapes(canvas_segment))
+            if selected and not canvas_segment.is_hairpin:
+                handles.extend(self._curve_handle_shapes(canvas_segment))
+        for action, selected in self._optimized:
+            shapes.extend(self._optimized_shapes(action, selected))
             if selected:
-                handles.extend(self._curve_handle_shapes(canvas_curve))
+                handles.extend(self._anchor_handle_shapes(action))
 
         if self._visualize_active:
             if self._show_actual:
@@ -483,7 +545,7 @@ class FieldCanvas:
         self.canvas.shapes = shapes
         self._top_canvas.shapes = top
         for canvas in (self.canvas, self._top_canvas):
-            if _is_mounted(canvas):
+            if is_mounted(canvas):
                 canvas.update()
         self._place_robot_images(robot_poses)
 
@@ -495,7 +557,7 @@ class FieldCanvas:
             if pose is not None and self._robot_image is not None:
                 box = image_box(self._robot_image, self._robot_specs, pose, self.field_to_screen, scale)
             place_image(control, self._robot_image, box)
-            if _is_mounted(control):
+            if is_mounted(control):
                 control.update()
 
     def _visualize_path_shapes(self):
@@ -648,40 +710,110 @@ class FieldCanvas:
             )
         return shapes
 
-    def _curve_shapes(self, canvas_curve: CanvasCurve, selected: bool):
-        points = canvas_curve.curve.points
-        p0, p1, p2, p3 = (self.field_to_screen(*p) for p in points)
-        color = canvas_curve.canvas_color(selected)
-        if canvas_curve.dimmed:
-            color = ft.Colors.with_opacity(DIMMED_CURVE_OPACITY, color)
-        width = 5.0 if selected else 3.0
+    def _segment_path(self, segment) -> list:
+        if isinstance(segment, Hairpin):
+            points = [self.field_to_screen(x, y) for x, y in segment.sample()]
+            return [cv.Path.MoveTo(*points[0]), *(cv.Path.LineTo(*p) for p in points[1:])]
+        p0, p1, p2, p3 = (self.field_to_screen(*p) for p in segment.points)
+        return [cv.Path.MoveTo(*p0), cv.Path.CubicTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1])]
 
+    def _optimized_shapes(self, action: OptimizedMotionAction, selected: bool):
+        points = [self.field_to_screen(x, y) for x, y in action.path.display_points()]
+        if len(points) < 2:
+            return []
+        solved = action.path.solved
+        color = PATH_COLOR if solved else "#EF4444"
+        opacity = 1.0 if selected else (0.85 if solved else 0.9)
+        width = 3.5 if selected else 2.5
+        elements = [cv.Path.MoveTo(*points[0]), *(cv.Path.LineTo(*p) for p in points[1:])]
         return [
             cv.Path(
-                [
-                    cv.Path.MoveTo(*p0),
-                    cv.Path.CubicTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]),
-                ],
+                elements,
                 paint=ft.Paint(
                     stroke_width=width,
                     style=ft.PaintingStyle.STROKE,
-                    color=color,
+                    color=ft.Colors.with_opacity(opacity, color),
+                    stroke_cap=ft.StrokeCap.ROUND,
+                    stroke_join=ft.StrokeJoin.ROUND,
                 ),
             )
         ]
 
-    def _curve_handle_shapes(self, canvas_curve: CanvasCurve):
+    def _anchor_handle_shapes(self, action: OptimizedMotionAction):
+        shapes = []
+        for i, anchor in enumerate(action.path.anchors):
+            px, py = self.field_to_screen(anchor.x, anchor.y)
+            color = ft.Colors.GREEN_ACCENT_400 if i == 0 else (
+                ft.Colors.RED_400 if i == len(action.path.anchors) - 1 else ft.Colors.ORANGE_300
+            )
+            shapes.append(cv.Circle(px, py, POINT_RADIUS_PX, paint=ft.Paint(style=ft.PaintingStyle.FILL, color=color)))
+            shapes.append(
+                cv.Circle(
+                    px, py, POINT_RADIUS_PX,
+                    paint=ft.Paint(stroke_width=2, style=ft.PaintingStyle.STROKE, color=ft.Colors.WHITE),
+                )
+            )
+            if anchor.constrain_heading:
+                h = radians(anchor.heading)
+                tip = self.field_to_screen(anchor.x + cos(h) * 8, anchor.y + sin(h) * 8)
+                shapes.append(
+                    cv.Path(
+                        [cv.Path.MoveTo(px, py), cv.Path.LineTo(*tip)],
+                        paint=ft.Paint(stroke_width=2, style=ft.PaintingStyle.STROKE, color=color),
+                    )
+                )
+        return shapes
+
+    def _segment_shapes(self, canvas_segment: CanvasSegment):
+        """A crisp stroke over a soft blurred glow; faded segments get no glow."""
+        style = PATH_STYLES[canvas_segment.emphasis]
+        if isinstance(canvas_segment.segment, Hairpin) and not canvas_segment.segment.plan_is_current():
+            style = PATH_STYLES[EMPHASIS_FADED]
+        elements = self._segment_path(canvas_segment.segment)
+        shapes = []
+        if style.glow_opacity > 0:
+            shapes.append(
+                cv.Path(
+                    elements,
+                    paint=ft.Paint(
+                        stroke_width=style.glow_width,
+                        style=ft.PaintingStyle.STROKE,
+                        color=ft.Colors.with_opacity(style.glow_opacity, PATH_COLOR),
+                        blur_image=ft.Blur(GLOW_BLUR_SIGMA, GLOW_BLUR_SIGMA),
+                        stroke_cap=ft.StrokeCap.ROUND,
+                        stroke_join=ft.StrokeJoin.ROUND,
+                    ),
+                )
+            )
+        shapes.append(
+            cv.Path(
+                elements,
+                paint=ft.Paint(
+                    stroke_width=style.width,
+                    style=ft.PaintingStyle.STROKE,
+                    color=ft.Colors.with_opacity(style.opacity, PATH_COLOR),
+                    stroke_cap=ft.StrokeCap.ROUND,
+                    stroke_join=ft.StrokeJoin.ROUND,
+                ),
+            )
+        )
+        return shapes
+
+    def _curve_handle_shapes(self, canvas_segment: CanvasSegment):
         """Tangent lines and the four control points of a selected curve."""
-        p0, p1, p2, p3 = (self.field_to_screen(*p) for p in canvas_curve.curve.points)
+        p0, p1, p2, p3 = (self.field_to_screen(*p) for p in canvas_segment.segment.points)
         handle_paint = ft.Paint(
             stroke_width=1.5,
             style=ft.PaintingStyle.STROKE,
             color=ft.Colors.GREY_500,
         )
-        shapes = self._dashed_line_shapes(p0, p1, handle_paint)
-        shapes.extend(self._dashed_line_shapes(p3, p2, handle_paint))
+        line = isinstance(canvas_segment.segment, Line)
+        shapes = [] if line else self._dashed_line_shapes(p0, p1, handle_paint)
+        if not line:
+            shapes.extend(self._dashed_line_shapes(p3, p2, handle_paint))
 
-        for i, (px, py) in enumerate((p0, p1, p2, p3)):
+        shown = ((0, p0), (3, p3)) if line else tuple(enumerate((p0, p1, p2, p3)))
+        for i, (px, py) in shown:
             shapes.append(
                 cv.Circle(
                     px, py, POINT_RADIUS_PX,
@@ -710,6 +842,8 @@ class FieldCanvas:
         self._size = e.width
         self._set_pan(*self._pan)
         self._apply_view()
+        if self.on_width_change is not None:
+            self.on_width_change(e.width + 2 * self._padding)
 
     def _handle_scale_start(self, e: ft.ScaleStartEvent):
         self._gesture_scale = 1.0
@@ -767,6 +901,18 @@ class FieldCanvas:
             return
         field_x, field_y = self.screen_to_field(e.local_position.x, e.local_position.y)
 
+        selected_unsolved = self._selected_unsolved_optimized()
+        if selected_unsolved is not None:
+            hit_point = self.find_point_at(e.local_position.x, e.local_position.y)
+            if isinstance(hit_point, tuple) and isinstance(hit_point[0], CanvasAnchor):
+                if self.on_motion_select is not None:
+                    self.on_motion_select(hit_point[0])
+                return
+            if self._near_optimized_line(selected_unsolved, field_x, field_y):
+                if self.on_click is not None:
+                    self.on_click(field_x, field_y)
+                return
+
         hit_point = self.find_point_at(e.local_position.x, e.local_position.y)
         if hit_point is not None:
             target, _ = hit_point
@@ -779,7 +925,7 @@ class FieldCanvas:
                 self.on_motion_select(self._start_action)
             return
 
-        hit = self.find_curve_at(field_x, field_y)
+        hit = self.find_segment_at(field_x, field_y)
         if hit is not None and self.on_motion_select is not None:
             self.on_motion_select(hit)
         elif self.on_click is not None:
@@ -812,8 +958,10 @@ class FieldCanvas:
         field_x, field_y = self._clamp_field(
             *self.screen_to_field(e.local_position.x, e.local_position.y)
         )
-        if isinstance(target, CanvasCurve):
-            target.curve.points[point_index] = (field_x, field_y)
+        if isinstance(target, CanvasSegment):
+            target.segment.points[point_index] = (field_x, field_y)
+        elif isinstance(target, CanvasAnchor):
+            target.action.path.set_anchor_xy(target.index, field_x, field_y)
         elif hasattr(target, "x"):
             target.x = field_x
             target.y = field_y
